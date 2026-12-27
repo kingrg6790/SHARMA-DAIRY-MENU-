@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharma Dairy Orders</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#fff5f5;color:#33130d}
+header{background:#c1121f;color:#ffbe0b;padding:16px;font-size:22px;font-weight:800;border-bottom:5px solid #ffbe0b}
+main{max-width:720px;margin:auto;padding:14px}
+input,button{font:inherit;padding:10px;border:2px solid #ffbe0b;border-radius:10px;max-width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+#msg{font-weight:800;font-size:1.15rem}
+article{display:flex;gap:12px;background:#fff;border:1px solid #f0d58c;border-radius:10px;padding:12px;margin-top:10px}
+.table{min-width:70px;align-self:flex-start;text-align:center;background:#c1121f;color:#fff;border-radius:8px;padding:8px 4px;font-size:30px;font-weight:800}
+.table small{display:block;font-size:12px}
+.info{flex:1;min-width:0;overflow-wrap:anywhere}
+.items{white-space:pre-line;margin:6px 0}
+.upd{background:#ffbe0b;border-radius:6px;padding:1px 6px;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>Sharma Dairy ke orders</header>
+<main>
+  <div class="bar">
+    <input id="pin" type="password" placeholder="Admin password" aria-label="Admin password">
+    <input id="date" type="date" aria-label="Tareekh">
+    <button id="go">Orders dekhein</button>
+  </div>
+  <p><input id="find" placeholder="Naam ya table khojein"></p>
+  <p id="msg" role="status"></p>
+  <div id="list"></div>
+</main>
+<script>
+const URL_ = "https://script.google.com/macros/s/AKfycbySTfyrXPXOhBB0ZvSq-2kUCB8PTiBfOx9kkYY3rOoEJu171L0Y8_uAvXPMtGnlH2PX/exec";
+const $ = id => document.getElementById(id);
+let orders = [], pin = "", timer, seq = 0;
+$("date").value = new Date(Date.now() + 330*60000).toISOString().slice(0,10); // India ki tareekh
+
+async function load(){
+  const mine = ++seq;
+  const date = $("date").value.split("-").reverse().join("-");
+  try{
+    const r = await (await fetch(URL_ + "?pin=" + encodeURIComponent(pin) + "&date=" + date)).json();
+    if (mine !== seq) return;
+    if (!r.ok) { clearInterval(timer); orders = []; show(); $("msg").textContent = r.error; return; }
+    orders = r.orders; show();
+  } catch(e) { if (mine === seq) $("msg").textContent = "Orders load nahi hue. Internet aur deployment check karein."; }
+}
+function el(tag, text, cls){
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function show(){
+  const q = $("find").value.trim().toLowerCase();
+  const list = orders.filter(o => !q || o.name.toLowerCase().includes(q) || o.table.toLowerCase() === q);
+  $("msg").textContent = list.length + " order, total ₹" + list.reduce((s,o) => s + o.total, 0);
+  $("list").replaceChildren(...list.map(o => {
+    const card = el("article"), table = el("div", o.table, "table"), info = el("div", undefined, "info");
+    if (o.table !== "Parcel") table.prepend(el("small", "Table"));
+    const top = el("div");
+    top.append(el("strong", o.name), " ");
+    if (o.updated) top.append(el("span", "Badla hua order", "upd"));
+    info.append(top, el("div", o.time + ", Order no. " + o.no), el("div", o.items, "items"));
+    if (o.note) info.append(el("div", "Note: " + o.note));
+    info.append(el("strong", "₹" + o.total));
+    card.append(table, info);
+    return card;
+  }));
+}
+$("go").onclick = () => { pin = $("pin").value; clearInterval(timer); timer = setInterval(load, 15000); load(); };
+$("date").onchange = () => { if (pin) load(); };
+$("find").oninput = show;
+</script>
+</body>
+</html>
