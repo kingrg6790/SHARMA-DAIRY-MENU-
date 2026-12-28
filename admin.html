@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharma Dairy Orders</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,sans-serif;background:#f3f4f6;color:#1f1410}
+input,button{font:inherit;border-radius:12px;border:2px solid #e3d3b0;padding:11px;background:#fff;color:inherit}
+button{cursor:pointer;font-weight:700}
+#login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;background:linear-gradient(160deg,#c1121f 0%,#8b0d17 55%,#ffbe0b 160%)}
+.card{width:100%;max-width:340px;display:grid;gap:14px;padding:58px 24px 24px;margin-top:40px;position:relative;text-align:center;background:#fffaf0;border-radius:26px;box-shadow:0 18px 45px #0006}
+.logo{position:absolute;top:-44px;left:50%;transform:translateX(-50%);width:88px;height:88px;border-radius:50%;background:#ffbe0b;border:6px solid #fffaf0;display:grid;place-items:center;font-size:42px}
+.card h2{margin:0;color:#c1121f;font-size:28px}
+.card p{margin:-8px 0 6px;color:#7a6658;font-weight:700}
+.card input{text-align:center;padding:14px}
+.card input:focus{outline:none;border-color:#c1121f;box-shadow:0 0 0 4px #c1121f26}
+.card #go{padding:14px;font-size:18px;box-shadow:0 6px 16px #c1121f59}
+.card #go:active{transform:translateY(2px)}
+#err{color:#c1121f;font-weight:700;min-height:1.2em}
+.red{background:#c1121f;border-color:#c1121f;color:#fff}
+header{background:#c1121f;color:#fff;padding:8px 12px;position:sticky;top:0;z-index:2}
+.wrap{max-width:1000px;margin:auto}
+.stats{display:flex;gap:6px;margin-top:6px}
+.stats div{flex:1;display:flex;flex-direction:column;align-items:center;background:#fff;color:#1f1410;border-radius:8px;padding:3px 6px;font-size:13px}
+.stats b{font-size:17px}
+main{padding:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;margin-top:10px}
+.tabs button{flex:1}
+.tools input{flex:1;min-width:130px}
+#list{display:grid;gap:12px;margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));align-items:start}
+article{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px #0002}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#ffbe0b;padding:10px 14px}
+.top b{font-size:28px}
+.body{padding:12px 14px;overflow-wrap:anywhere}
+.name{font-size:21px;font-weight:800}
+.tbl{font-size:22px;font-weight:800;color:#c1121f;margin-top:4px}
+.items{white-space:pre-line;border-block:1px dashed #c9b58a;padding:8px 0;margin:8px 0;line-height:1.7}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:800}
+.foot button{font-size:15px;background:#0f7a3d;border-color:#0f7a3d;color:#fff}
+.badge{background:#c1121f;color:#fff;border-radius:20px;padding:4px 12px;font-weight:800;white-space:nowrap}
+.badge.ok{background:#0f7a3d}
+.done .body{opacity:.6}
+.done .top{background:#ddd}
+select{font:inherit;padding:9px;border-radius:12px;border:2px solid #e3d3b0;background:#fff;max-width:100%}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acts>*{flex:1}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px;font-size:14px}
+td,th{border:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}
+#export{float:right;position:relative;margin-top:-6px}
+#export summary{font-size:24px;font-weight:800;line-height:1;padding:6px 14px;cursor:pointer;list-style:none}
+#export summary::-webkit-details-marker{display:none}
+#export div{position:absolute;right:0;top:100%;width:190px;display:grid;gap:6px;padding:10px;background:#fff;color:#1f1410;border-radius:14px;box-shadow:0 6px 20px #0005}
+#export hr{width:100%;border:0;border-top:1px solid #e3d3b0}
+#print{display:none}
+@media print{#panel,#login,#msg{display:none!important}#print{display:block}body,body.own{background:#fff}}
+.card label{display:grid;gap:4px;font-weight:700;text-align:left}
+.stats div{min-width:0}
+#msg{position:fixed;left:12px;right:12px;bottom:14px;margin:auto;max-width:420px;padding:12px;border-radius:12px;background:#0f7a3d;color:#fff;font-weight:700;text-align:center;z-index:5}
+#msg.bad{background:#8b0d17}
+#busy{font-weight:400}
+.PENDING .top{background:#ffbe0b}.ACCEPTED .top{background:#ffd9a0}.COMPLETED .top{background:#cfe3ff}.PAID .top{background:#c7efd6}
+.times{font-size:13px;color:#6b5b50;white-space:pre-line;margin-top:6px}
+.box{background:#fff;border-radius:14px;padding:12px;margin-top:12px;overflow-x:auto}
+.box h3{margin:0 0 8px}
+.bar{display:grid;grid-template-columns:90px 1fr 80px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.bar i{display:block;height:14px;background:#c1121f;border-radius:6px}
+button:disabled{opacity:.5}
+.day{grid-column:1/-1;text-align:center;font-weight:800}
+.info{text-align:right;line-height:1.3}.info span{display:block;font-weight:800}.info small{font-size:12px;white-space:nowrap}.top>b{white-space:nowrap}.top b{font-size:22px}
+/* mobile: kam jagah wala layout */
+body{font-size:14px}
+input,select,button,.tools input{padding:7px 9px;border-width:1px;border-radius:9px}
+header{padding:5px 10px}
+header strong{font-size:15px}
+#export{margin-top:-3px}#export summary{font-size:20px;padding:0 8px}
+#export div button{padding:7px}
+.stats{margin-top:3px;gap:5px;clear:both}
+.stats div{padding:2px 4px;font-size:11px;line-height:1.25;border-radius:7px}
+.stats b{font-size:14px}
+main{padding:7px}
+.tools{flex-wrap:wrap;gap:5px}
+.tools select{flex:none;max-width:42%}
+.tools input{min-width:0;flex:1 1 0}
+.tools #from,.tools #to{order:3;flex:1 1 45%}
+.tabs{display:flex;gap:4px;margin-top:6px}
+.tabs button{flex:1;min-width:0;padding:7px 1px;font-size:12px;white-space:nowrap}
+#list{gap:7px;margin-top:6px}
+.day{font-size:12px;color:#6b5b50;margin:-1px 0}
+article{border-radius:11px}
+.top{padding:5px 10px}
+.top b{font-size:17px}
+.info{display:flex;gap:8px;align-items:baseline}.info span{font-size:13px}.info small{font-size:12px}
+.body{padding:7px 10px}
+.who{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.who .tbl{font-size:15px;margin:0}
+.who .name{font-size:15px}
+.who a{margin-left:auto}
+.items{line-height:1.45;padding:4px 0;margin:4px 0}
+.note{font-size:13px}
+.times{font-size:11px;margin-top:2px}
+.acts{margin-top:6px;gap:6px;align-items:center}
+.acts>*{flex:1}
+.acts button{padding:7px 6px;min-height:36px}
+.acts .amt{flex:none;font-size:17px;margin-right:2px}
+.box{padding:9px;margin-top:7px}.box h3{font-size:15px;margin-bottom:5px}
+/* history: time, AM aur badlav ek hi line mein */
+#log td,#log th{white-space:nowrap;padding:5px 4px;font-size:12px}
+.acts button.rej{background:#fff;border-color:#c1121f;color:#c1121f}
+.REJECTED .top{background:#f3c4c4}
+.tabs{flex-wrap:wrap}.tabs button{flex:1 0 30%}
+#alarm{position:fixed;left:12px;right:12px;bottom:70px;margin:auto;max-width:420px;z-index:6;padding:18px;font-size:19px;background:#c1121f;border:4px solid #ffbe0b;color:#fff;box-shadow:0 8px 30px #0008;animation:blink .8s infinite alternate}
+@keyframes blink{to{background:#8b0d17}}
+@media print{#alarm{display:none!important}}
+/* Owner view: compact card aur neeche ki bar */
+.own main{padding-bottom:150px}
+.own article{border-left:5px solid #c1121f}.own article.ACCEPTED{border-color:#f08c00}.own article.COMPLETED{border-color:#1c6dd0}.own article.PAID{border-color:#0f7a3d}.own article.REJECTED{border-color:#888}
+.ohead{display:flex;align-items:center;gap:8px;padding:9px 10px 5px;cursor:pointer}
+.ohead .when{flex:1;font-weight:700;line-height:1.4}.ohead .when em{font-style:normal;color:#c1121f}
+.ohead button{border:0;border-radius:20px;min-height:36px;padding:6px 12px;color:#fff;background:#17456b}
+.ohead button.go{background:#2e9e48}
+.boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px 10px 9px;cursor:pointer}
+.boxes div{border:2px dotted #bbb;border-radius:10px;text-align:center;padding:4px 2px;font-weight:700;color:#17456b;overflow-wrap:anywhere}
+.boxes b{display:block;font-size:17px;color:#c1121f}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:4;background:#fff;box-shadow:0 -3px 14px #0003;padding-bottom:env(safe-area-inset-bottom,0px)}
+#totals{display:flex;justify-content:space-around;padding:6px 8px;font-weight:700;color:#17456b}#totals b{color:#c1121f}
+#nav{display:flex;background:#c1121f}
+#nav button{flex:1;background:none;border:0;border-radius:0;color:#fff;opacity:.65;padding:10px}
+#nav button.on{opacity:1;background:#0002}
+#tables{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+#tables button{min-height:68px;line-height:1.3}#tables small{display:block;font-weight:400;font-size:11px}
+#tables .free{background:#e4f8e4;border-color:#128a32;color:#0d5c22}#tables .busy{background:#c1121f;border-color:#c1121f;color:#fff}
+.own #msg{bottom:100px}.own #alarm{bottom:160px}
+@media print{#bar{display:none!important}}
+#times td,#times th,#log td,#log th{text-align:center;vertical-align:middle}
+/* ---------- Staff panel ---------- */
+#shead,#snav{display:none}
+.staff header,.own header{background:#b90000;border-bottom:5px solid #ffbe0b;padding:8px 12px}
+.staff header strong,.staff #who,.own header strong,.own #who{display:none}
+.staff #export,.own #export{margin-top:8px}
+.staff #shead,.own #shead{display:flex;align-items:center;gap:9px}
+#shead .cow{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:30px;flex:none}
+#shead .ttl{flex:1;min-width:0}#shead h1{margin:0;font-size:20px;line-height:1.15}#shead em{font-style:normal;color:#ffbe0b;font-weight:800}#shead small{display:block;font-size:11px}
+#net{font-size:12px;font-weight:700;background:#14501f;border-radius:20px;padding:4px 9px;white-space:nowrap}#net.off{background:#444}
+#bell{position:relative;font-size:22px;background:none;border:0;padding:4px}#bell b{position:absolute;top:-3px;right:-5px;background:#fff;color:#c1121f;border-radius:10px;font-size:11px;padding:0 5px}
+.staff #period{display:none}.staff #tools input,.own #tools input{border-radius:20px;padding:9px 14px}
+.staff .tabs,.own .tabs{display:grid;grid-template-columns:repeat(4,1fr)}.staff .tabs button,.own .tabs button{font-size:12px;padding:5px 1px;line-height:1.3;white-space:pre-line}
+.staff main{padding-bottom:90px}
+.staff article{border-radius:14px}
+.stop{display:flex;align-items:center;gap:8px;background:#ffc400;padding:7px 10px}
+.stop b{flex:1;font-size:17px}.stop span{font-weight:700;font-size:12px;white-space:nowrap}
+.pill{border-radius:14px;padding:3px 9px;color:#fff;background:#b86b00}.ACCEPTED .pill{background:#1c6dd0}.COMPLETED .pill{background:#128a32}.REJECTED .pill{background:#c1121f}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 104px;gap:8px;padding:8px}
+.sgrid>div{min-width:0;overflow-wrap:anywhere}.sgrid>div+div{border-left:1px solid #e5e5e5;padding-left:8px}
+.sgrid .items{border:0;margin:0;padding:0}.sgrid .sum{font-size:19px;font-weight:800;border-top:1px solid #e5e5e5;margin-top:5px;padding-top:4px}
+.sbtns{display:flex;flex-direction:column;gap:6px;justify-content:center}
+.sbtns button{width:100%;font-size:12px;padding:7px 3px;border-radius:9px}
+.sbtns .yes{background:#128a32;border-color:#128a32;color:#fff}.sbtns .no{background:#d90416;border-color:#d90416;color:#fff}
+.staff #bar{background:#b90000;border-radius:18px 18px 0 0}.staff #totals,.staff #nav{display:none}
+.staff #snav{display:flex}
+#snav button{flex:1;min-width:0;background:none;border:0;border-bottom:4px solid transparent;border-radius:0;color:#fff;padding:7px 1px 5px;font-size:12px;line-height:1.4}
+#snav button span{display:block;font-size:19px}#snav button.on{border-bottom-color:#ffbe0b;background:#0002}
+.staff #msg{bottom:76px}
+.staff #alarm{display:flex;align-items:center;gap:8px;bottom:74px;padding:10px 12px;background:#e4f8e4;border:2px solid #128a32;color:#0d5c22;text-align:left;font-size:14px;animation:none}
+#alarm .txt{flex:1}#alarm .view{background:#128a32;color:#fff;border-radius:20px;padding:7px 14px}#alarm .x{font-size:20px;padding:4px 6px}
+#shead small{white-space:nowrap;font-size:10px}#net{padding:3px 7px;font-size:11px}
+.sgrid{grid-template-columns:118px minmax(0,1fr) 98px;font-size:13px}.sgrid a{white-space:nowrap;text-decoration:none;color:inherit}
+/* items ke liye poori chaudai */
+.items{white-space:normal}
+.item{display:flex;align-items:flex-start;gap:10px;padding:6px 0;font-size:17px;line-height:1.35;font-weight:600}
+.item+.item{border-top:1px solid #eee}
+.item span{flex:1;min-width:0;overflow-wrap:anywhere}
+.item b{font-size:19px;color:#c1121f;white-space:nowrap}
+.item small{font-size:13px;min-width:48px;text-align:right;white-space:nowrap}
+.sgrid{display:flex;flex-direction:column;gap:8px;font-size:14px}
+.sgrid>div+div{border-left:0;padding-left:0}
+.sgrid>div:first-child{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:700;border-bottom:2px solid #eee;padding-bottom:6px}
+.sgrid .items{padding:0}
+.sgrid .sum{text-align:right}
+.sbtns{flex-direction:row}
+.sbtns button{flex:1;font-size:15px;min-height:42px}
+.sbtns:empty{display:none}
+.logo{top:-60px;width:120px;height:120px;object-fit:cover}
+.card{padding-top:70px;margin-top:56px}
+#shead .cow{width:58px;height:58px;object-fit:cover}
+#ask{border:0;border-radius:18px;padding:18px;width:min(340px,92vw);text-align:center;box-shadow:0 18px 45px #0006}
+#ask::backdrop{background:#0008}
+#ask h3{margin:0 0 6px;color:#c1121f;font-size:19px}
+#ask p{margin:0 0 14px;font-weight:700}
+#why{text-align:left;margin-bottom:12px}#why[hidden],#whyT[hidden]{display:none}
+#why label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}#why input{width:20px;height:20px;margin:0;flex:none}
+#whyT{box-sizing:border-box;width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid #888;border-radius:8px}#whyE{color:#c1121f;font-weight:700}
+#v-menu{padding:0 2px 90px}
+.mtop{display:flex;gap:8px;margin-top:10px}#mfind{flex:1;min-width:0;box-sizing:border-box;min-height:46px;font-size:16px;border-radius:12px}
+#addBtn{flex:none;min-height:46px;border:0;border-radius:12px;background:#c1121f;color:#fff;font-weight:800}#addBtn[hidden]{display:none}
+#mcount{margin:8px 4px;font-size:13px;color:#555}
+.mcat{background:#fff;color:#222;border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 4px #0002}
+.mcat h3{margin:0;padding:9px 12px;background:#ffc400;color:#3a0d08;font-size:15px}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #eee}
+.mname{min-width:0;line-height:1.35}.mname b,.mname small,.mname span{display:block}.mname small{color:#666}.mname span{font-weight:700;color:#0f7a3d;font-size:14px}
+.mrow.isoff{background:#fdecec}.mrow.isoff .mname b,.mrow.isoff .mname span{color:#8a8a8a}
+.mright{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.mright em{font-style:normal;font-size:12px;font-weight:700;color:#c1121f}
+.mrow button.sw{position:relative;width:50px;height:30px;min-height:0;padding:0;border:0;border-radius:30px;background:#128a32;cursor:pointer}
+.mrow button.sw::after{content:"";position:absolute;top:3px;left:23px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:left .2s}
+.mrow button.sw.off{background:#bbb}.mrow button.sw.off::after{left:3px}
+#totals[hidden]{display:none}
+#addDlg{border:0;border-radius:18px;padding:18px;width:min(380px,92vw);box-sizing:border-box;box-shadow:0 18px 45px #0006}#addDlg::backdrop{background:#0008}
+#addDlg h3{margin:0 0 10px;color:#c1121f}#addDlg label{display:block;font-weight:700;font-size:14px;margin-bottom:10px;min-width:0}
+#addDlg label[hidden]{display:none}
+#aHint{margin:-4px 0 10px;font-size:13px;font-weight:700;color:#0f7a3d}#aHint:empty{display:none}
+#aHint button{margin:0 6px 6px 0;border-radius:20px;border:2px solid #0f7a3d;background:#fff;color:#0f7a3d;font-weight:700;padding:0 14px}
+#addDlg input,#addDlg select{display:block;background:#fff;color:#222;width:100%;box-sizing:border-box;margin-top:4px;min-height:44px;font-size:16px;padding:8px;border:1px solid #999;border-radius:10px}
+#addDlg .two{display:flex;gap:8px}#addDlg .two>*{flex:1}#addDlg button{min-height:46px}#addErr{color:#c1121f;font-weight:700;margin-bottom:8px}
+#ask form{display:flex;gap:8px}#ask button{flex:1;min-height:46px}
+/* login screen */
+#login{background:radial-gradient(circle at 15% 8%,#ffbe0b66,transparent 42%),radial-gradient(circle at 90% 95%,#ff6a0099,transparent 48%),linear-gradient(165deg,#c1121f,#6e0810)}
+#form{max-width:360px;gap:12px;padding:86px 22px 26px;margin-top:66px;border-radius:28px;border-top:6px solid #ffbe0b}
+#form .logo{top:-72px;width:146px;height:146px;border:5px solid #ffbe0b;box-shadow:0 8px 22px #0005}
+#form h2{font-size:30px;line-height:1.1}
+#form p{margin:-10px 0 0;font-size:18px;color:#e85d00;font-weight:800}
+#form .tag{justify-self:center;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#7a6658;background:#f6ead0;border-radius:20px;padding:4px 14px;margin-bottom:6px}
+#form .roles{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#f3e6c8;border-radius:14px;padding:5px}
+#form .roles button{border:0;background:none;color:#7a6658;font-size:15px;min-height:42px;border-radius:10px}
+#form .roles button[aria-pressed=true]{background:#c1121f;color:#fff;box-shadow:0 3px 9px #c1121f55}
+#form .pass{position:relative}
+#form #pin{width:100%;min-height:50px;padding:12px 64px;font-size:17px;border-width:2px;border-radius:14px}
+#form #eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:#c1121f;font-size:13px}
+#form #go{min-height:52px;font-size:18px;border-radius:14px;margin-top:4px;background:linear-gradient(90deg,#c1121f,#e8490f);border:0}
+#tables .shut{background:#666;border-color:#666;color:#fff}
+#tables .stage{background:#fff;color:#c1121f;font-weight:800;border-radius:10px;margin:2px 0;padding:0 2px}
+#tables{margin-top:4px}
+#tables button{padding:7px 2px;white-space:nowrap;min-width:0}
+#shead h1,#shead em{white-space:nowrap}
+#shead{margin-right:8px}
+.own .tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.own .tabs button{font-size:11px;padding:5px 0}
+.own #tools select{border-radius:20px;padding:9px 8px}
+#sec p{margin:0 0 8px}#secState{font-weight:800}#sec input{width:100%;min-height:44px;font-size:16px}
+#tables .cell{display:flex;flex-direction:column;gap:4px;min-width:0}
+#tables .cell>button:first-child{flex:1}
+#tables .freeBtn{min-height:34px;white-space:normal;font-size:11px;line-height:1.15;background:#fff;border-color:#128a32;color:#0d5c22}
+#v-settings{max-width:520px;margin:auto;padding-bottom:90px}
+#v-settings .box{display:block;width:auto;max-width:none;margin:12px 0 0;padding:16px;border-radius:14px;background:#fff;color:#222;box-shadow:0 1px 4px #0002;text-align:left}
+#v-settings h3{margin:0;font-size:17px}#v-settings .sub{margin:2px 0 12px;font-size:13px;color:#666}
+#v-settings label{display:block;margin:0 0 12px;font-size:13px;font-weight:700}
+#v-settings input,#v-settings select{display:block;width:100%;box-sizing:border-box;min-height:46px;margin-top:5px;padding:8px 12px;font-size:16px;border:1px solid #ccc;border-radius:10px;background:#fff;color:#222}
+#v-settings button{display:block;width:100%;min-height:46px;margin:0;border-radius:10px;font-weight:700}
+#v-settings #suggest,#v-settings #copyPw{margin-bottom:8px;border:1px solid #9f1218;background:#fff;color:#9f1218}#v-settings #copyPw[hidden]{display:none}
+#v-settings #secOff{margin-top:8px}#v-settings #secOff[hidden]{display:none}
+#secState{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#f1f1f1;font-size:14px}#secState.on{background:#e4f6e4;color:#0d5c22}#secState.off{background:#f1f1f1;color:#555}
+#v-tables{padding-bottom:110px}#tsum{margin:10px 4px 8px;font-size:13px;font-weight:700;color:#555}
+#v-tables #tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+#v-tables #tables .cell{gap:0;background:#fff;border-radius:14px;overflow:hidden;border-top:5px solid #128a32;box-shadow:0 1px 4px #0002}
+#v-tables #tables .cell.busy{border-top-color:#c1121f}#v-tables #tables .cell.shut{border-top-color:#999;background:#eee}
+#v-tables #tables .cell>button:first-child{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:104px;border:0;border-radius:0;background:none;color:#222;font-size:16px;font-weight:800;padding:8px 4px}
+#v-tables #tables .cell>button:first-child small{font-size:12px;font-weight:700;color:#128a32}
+#v-tables #tables .busy>button:first-child small{color:#c1121f}#v-tables #tables .shut>button:first-child small{color:#666}
+#v-tables #tables .busy>button:first-child small.stage{background:#fde8e8;border-radius:10px;padding:1px 8px}
+#v-tables #tables .busy>button:first-child small:last-child{color:#222;font-size:15px}
+#v-tables #tables .freeBtn{min-height:36px;border:0;border-top:1px solid #eee;border-radius:0;background:none;color:#555;font-size:12px;font-weight:700}
+#v-tables #tables .busy .freeBtn{color:#c1121f}#v-tables #tables .shut .freeBtn{color:#0d5c22}
+/* ---------- Owner: professional theme ---------- */
+.own{background:#f5f6f8;color:#1a1d23;font-variant-numeric:tabular-nums}
+.own header{background:#9f1218;border-bottom:3px solid #f2b705;padding:10px 14px}
+.own #shead .cow{width:48px;height:48px}
+.own #shead h1{font-size:18px}.own #shead em{font-size:12px;font-weight:600;color:#ffd666}
+.own #shead small{opacity:.8}
+.own #net{background:#ffffff1f;font-weight:600}.own #net::first-letter{color:#4ade80}
+.own #net.off{background:#0006}.own #net.off::first-letter{color:#bbb}
+#bell svg{display:block;width:23px;height:23px}#bell{color:#fff}
+#bell b{top:-4px;right:-4px}
+.own #v-tables #tsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+#tsum span{background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:8px 10px;font-size:11px;font-weight:600;color:#667085}
+#tsum b{display:block;font-size:20px;line-height:1.2;color:#1a1d23}
+.own #v-tables #tables{gap:8px}
+.own #v-tables #tables .cell{border:1px solid #e4e7ec;border-radius:12px;box-shadow:0 1px 2px #1018280d;background:#fff}
+.own #v-tables #tables .cell.busy{border-color:#e7b4b6;background:#fffafa}
+.own #v-tables #tables .cell.shut{border-style:dashed;border-color:#cfd4dc;background:#f0f1f4}
+.own #v-tables #tables .cell>button:first-child{min-height:94px;gap:5px;font-size:14px;font-weight:700;color:#1a1d23}
+.own #v-tables #tables .cell>button:first-child small{font-size:11px;font-weight:600;color:#067647}
+.own #v-tables #tables .cell.shut>button:first-child small{color:#667085}
+.own #v-tables #tables .busy>button:first-child small:first-of-type{display:none}
+.own #v-tables #tables .busy>button:first-child small.stage{background:#fee4e2;color:#9f1218;border-radius:20px;padding:2px 9px}
+.own #v-tables #tables .busy>button:first-child small:last-child{font-size:17px;font-weight:800;color:#1a1d23}
+.own #v-tables #tables .freeBtn{min-height:34px;border-top:1px solid #eef0f3;background:none;color:#475467;font-size:12px;font-weight:600}
+.own #v-tables #tables .busy .freeBtn{color:#9f1218;border-top-color:#f3dcdd}
+.own #v-tables #tables .shut .freeBtn{color:#067647}
+.own #bar{box-shadow:0 -1px 0 #e4e7ec,0 -4px 16px #1018280f}
+.own #totals{display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0;border-bottom:1px solid #eef0f3}
+.own #totals span{text-align:center;font-size:11px;font-weight:600;color:#667085}
+.own #totals span+span{border-left:1px solid #eef0f3}
+.own #totals b{display:block;font-size:16px;color:#1a1d23}
+.own #totals span:first-child b{color:#067647}.own #totals span:nth-child(2) b{color:#b42318}
+.own #nav{background:#fff}
+.own #nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;font-size:11px;font-weight:600;color:#667085;opacity:1;border-top:2px solid transparent}
+.own #nav button.on{color:#9f1218;background:none;border-top-color:#9f1218}
+#nav svg{width:22px;height:22px}
+@media (max-width:360px){.own #shead{gap:6px}.own #shead .cow{width:40px;height:40px}.own #shead h1{font-size:16px}.own #net{font-size:0;padding:5px 7px}.own #net::first-letter{font-size:11px}}
+/* bulk table select */
+.ttop{display:flex;gap:8px;margin-bottom:8px}
+.own #tfind{flex:1;min-width:0;min-height:40px;font-size:16px;border:1px solid #cfd4dc;border-radius:20px;padding:6px 14px;background:#fff}
+#tnone{text-align:center;color:#667085;font-weight:600}
+#v-tables #tables .cell[hidden]{display:none}
+#selBtn{flex:none;min-height:40px;padding:6px 14px;font-size:12px;border:1px solid #cfd4dc;border-radius:20px;background:#fff;color:#344054}
+#bulk{padding:8px;border-bottom:1px solid #e4e7ec}#bulk[hidden]{display:none}
+#bulk button{min-height:40px;font-size:12px;border:1px solid #cfd4dc;border-radius:9px;background:#fff;color:#344054;padding:6px 8px}
+.bhead{display:flex;align-items:center;gap:6px;margin-bottom:6px}.bhead b{flex:1;font-size:13px}
+.bacts{display:flex;gap:6px}.bacts button{flex:1;min-width:0}
+#bulk #bFree{background:#9f1218;border-color:#9f1218;color:#fff}
+.own.selecting #v-tables{padding-bottom:220px}.own.selecting #msg{bottom:210px}
+.own.selecting #v-tables #tables .freeBtn{display:none}
+.own #v-tables #tables .cell.picked{border-color:#175cd3;box-shadow:0 0 0 2px #175cd3;background:#eff6ff}
+.picked>button:first-child::before{content:"✓ Selected";font-size:11px;color:#175cd3}
+/* bill */
+.bill{max-width:300px;margin:auto;text-align:center;color:#000;font-size:13px}
+.bill h2{margin:0 0 4px;font-size:18px}.bill p{margin:3px 0}.bill h3{margin:8px 0;text-align:right}
+.bill hr{border:0;border-top:1px dashed #000}
+.bill table{margin-top:6px;font-size:12px;background:none}.bill th,.bill td{border:0;border-bottom:1px dashed #999;padding:4px 2px;text-align:right}
+.bill th:first-child,.bill td:first-child{text-align:left}
+/* menu edit */
+#editDlg{border:0;border-radius:18px;padding:18px;width:min(380px,92vw);box-sizing:border-box;box-shadow:0 18px 45px #0006}#editDlg::backdrop{background:#0008}
+#editDlg h3{margin:0 0 10px;color:#c1121f;overflow-wrap:anywhere}#editDlg label{display:block;flex:1;min-width:0;font-weight:700;font-size:14px;margin-bottom:10px}
+#editDlg input{display:block;width:100%;margin-top:4px;min-height:44px;font-size:16px;padding:8px;border:1px solid #999;border-radius:10px}
+#editDlg .two{display:flex;gap:8px}#editDlg .two>button{flex:1}#editDlg button{min-height:46px}
+#eErr{color:#c1121f;font-weight:700;margin-bottom:8px}#eDel{width:100%;margin-top:8px;background:#fff;border-color:#c1121f;color:#c1121f}
+.mright .edit{font-size:12px;padding:4px 12px}
+</style>
+</head>
+<body>
+<div id="login">
+  <form class="card" id="form">
+    <img class="logo" alt="Shri Sharma Dairy and Fast Food" src="data:image/jpeg;base64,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">
+    <h2>Shri Sharma</h2>
+    <p>Dairy &amp; Fast Food</p>
+    <div class="tag">Order Panel</div>
+    <div class="roles" role="group" aria-label="Login as">
+      <button type="button" data-u="owner" aria-pressed="true">👑 Owner</button>
+      <button type="button" data-u="staff" aria-pressed="false">👨‍🍳 Staff</button>
+    </div>
+    <select id="user" hidden><option value="owner">Owner</option><option value="staff">Staff</option></select>
+    <div class="pass"><input id="pin" type="password" placeholder="Password" aria-label="Password" autocomplete="off" required><button type="button" id="eye" aria-pressed="false">Show</button></div>
+    <button id="go" class="red">Login</button>
+    <div id="err" role="alert"></div>
+  </form>
+</div>
+<div id="panel" hidden>
+  <header><div class="wrap">
+    <details id="export"><summary aria-label="Menu">⋮</summary><div>
+      <div id="ownerMenu" style="display:contents">
+        <button data-view="orders">Orders</button><button data-view="reports">Reports</button><button data-view="audit">Audit Log</button><button data-view="settings">Password / Backup</button>
+        <hr><small>Export Details</small><button id="prn">PDF / Print</button><button id="csv">Excel</button><hr>
+      </div>
+      <button id="out">Logout</button></div></details>
+    <div id="shead"><img class="cow" alt="" id="hlogo"><div class="ttl"><h1>Sharma Dairy</h1><em id="panelName">Staff Panel</em><small id="clock"></small></div><span id="net">● Online</span><button id="bell" aria-label="Pending orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 21h4"/></svg><b id="bellN">0</b></button></div>
+    <strong>Sharma Dairy</strong> <small id="who"></small> <small id="busy" hidden>⏳</small>
+    <div class="stats" id="stats">
+      <div>Orders<b id="count">0</b></div><div>Sales<b id="sum">₹0</b></div><div>Paid<b id="paid">₹0</b></div><div>Unpaid<b id="due">₹0</b></div>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <div class="tools" id="tools">
+      <select id="period" aria-label="Period"><option value="0">Today</option><option value="y">Yesterday</option><option value="6">Last 7 days</option><option value="m">This month</option><option value="yr">This year</option><option value="c">Choose dates</option></select>
+      <input id="from" type="date" aria-label="From date"><input id="to" type="date" aria-label="To date">
+      <input id="find" placeholder="Order no, name or mobile" aria-label="Search">
+      <button id="clear" aria-label="Clear search">✕</button>
+    </div>
+    <section id="v-tables" hidden><p id="tsum"></p><div class="ttop"><input id="tfind" type="search" placeholder="Table no, name or status" aria-label="Search tables"><button id="selBtn" type="button">Select multiple</button></div><p id="tnone" hidden>No table found.</p><div id="tables"></div></section>
+    <section id="v-menu" hidden>
+      <div class="mtop"><input id="mfind" type="search" placeholder="Search dish" aria-label="Search dish"><button id="addBtn" type="button">+ Add item</button></div>
+      <p id="mcount"></p><div id="mlist"></div>
+    </section>
+    <section id="v-orders"><div class="tabs" id="tabs"></div><button id="tableTag" hidden></button><div id="list"></div></section>
+    <section id="v-reports" hidden>
+      <div class="tools" style="margin-top:10px">
+        <select id="fStatus" aria-label="Status"><option value="">All status</option><option value="PENDING">Pending</option><option value="ACCEPTED">Processing</option><option value="COMPLETED">Completed</option><option value="REJECTED">Rejected</option></select>
+        <select id="fPay" aria-label="Payment"><option value="">All payment</option><option value="PAID">Paid</option><option value="UNPAID">Unpaid</option></select>
+      </div>
+      <div class="box"><h3>Summary</h3><table id="summary"></table></div>
+      <div class="box"><h3>Sales chart</h3><select id="by" aria-label="Chart by"><option value="d">Daily</option><option value="w">Weekly</option><option value="m">Monthly</option></select><div id="chart"></div></div>
+      <div class="box"><h3>Item-wise sales</h3><table id="topItems"></table></div>
+      <div class="box"><h3>Date-wise sales</h3><table id="days"></table></div>
+      <div class="box"><h3>Payment-wise sales</h3><table id="pays"></table></div>
+    </section>
+    <section id="v-profile" hidden><div class="box"><h3>👤 Staff</h3><p>View and manage Sharma Dairy orders.</p><button id="soundTest">🔊 Test alert sound</button> <button id="out2" class="red">Logout</button></div></section>
+    <section id="v-audit" hidden><div class="box" id="timeBox" hidden><h3 id="timeTitle"></h3><table id="times"></table></div><div class="box"><h3 id="logTitle">Audit Log</h3><table id="log"></table></div></section>
+    <section id="v-settings" hidden>
+      <form class="box" id="pw">
+        <h3>Change password</h3><p class="sub">Update the Owner or Staff login</p>
+        <label>Account<select id="target"><option value="owner">Owner</option><option value="staff">Staff</option></select></label>
+        <label>Current Owner password<input id="cur" type="password" required></label>
+        <label>New password<input id="new" type="password" minlength="12" placeholder="At least 12 characters" autocomplete="new-password" autocapitalize="off" spellcheck="false" required></label>
+        <button type="button" id="suggest">🔐 Suggest strong password</button>
+        <button type="button" id="copyPw" hidden>📋 Copy password</button>
+        <p id="pwHint" class="sub" hidden>Copy and save this password before you press Save password.</p>
+        <button class="red">Save password</button>
+      </form>
+      <form class="box" id="sec">
+        <h3>Order code</h3><p class="sub">Customers enter this code to place an order</p>
+        <p id="secState" role="status"></p>
+        <label>New code<input id="secCode" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" placeholder="6 to 8 digits" autocomplete="off" required></label>
+        <button class="red" id="secOn">Save and turn on</button>
+        <button type="button" id="secOff" hidden>Turn off</button>
+      </form>
+      <div class="box"><h3>Backup</h3><p class="sub">Save a copy of your orders and menu to Google Drive</p><button id="backup">Create backup</button></div>
+    </section>
+  </main>
+  <div id="bar" hidden>
+    <div id="bulk" hidden>
+      <div class="bhead"><b id="bulkN"></b><button type="button" data-pick="all">All</button><button type="button" data-pick="busy">Occupied</button><button type="button" data-pick="none">Clear</button></div>
+      <div class="bacts"><button type="button" id="bOff"></button><button type="button" id="bOn"></button><button type="button" id="bFree"></button></div>
+    </div>
+    <div id="totals"></div>
+    <nav id="nav"><button data-view="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></svg>Orders</button><button data-view="tables"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18M5 8v12M19 8v12M5 14h14"/></svg>Tables</button><button data-view="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Menu</button><button data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button></nav>
+    <nav id="snav"><button data-s="orders"><span>🛍️</span>Orders</button><button data-s="menu"><span>🍲</span>Menu</button><button data-s="profile"><span>👤</span>Profile</button></nav>
+  </div>
+</div>
+<dialog id="addDlg" aria-labelledby="addT"><h3 id="addT">Add new item</h3>
+<form id="addForm" novalidate>
+<label>Category *<select id="aCat"></select></label>
+<p id="aHint"></p>
+<label id="newBox" hidden>New category name *<input id="aNew" maxlength="60" autocomplete="off"></label>
+<label>Item name (English) *<input id="aName" maxlength="60" autocomplete="off"></label>
+<label>Item name (Hindi)<input id="aHindi" maxlength="60" autocomplete="off"></label>
+<div class="two"><label>Full price ₹ *<input id="aFull" inputmode="numeric" maxlength="5"></label><label>Half price ₹<input id="aHalf" inputmode="numeric" maxlength="5" placeholder="Optional"></label></div>
+<div id="addErr" role="alert"></div>
+<div class="two"><button type="button" id="addClose">Cancel</button><button id="addSave" class="red">Save item</button></div>
+</form></dialog>
+<dialog id="editDlg" aria-labelledby="eT"><h3 id="eT"></h3>
+<form id="editForm" novalidate>
+<div class="two"><label>Full price ₹ *<input id="eFull" inputmode="numeric" maxlength="5"></label><label>Half price ₹<input id="eHalf" inputmode="numeric" maxlength="5" placeholder="Optional"></label></div>
+<div id="eErr" role="alert"></div>
+<div class="two"><button type="button" id="eClose">Cancel</button><button id="eSave" class="red">Save price</button></div>
+<button type="button" id="eDel">Delete item</button>
+</form></dialog>
+<dialog id="ask" aria-labelledby="askT"><h3 id="askT"></h3><p id="askP"></p>
+<div id="why" hidden><label><input type="radio" name="why" value="Fake order"> Fake order</label><label><input type="radio" name="why" value="other"> Other reason</label>
+<textarea id="whyT" rows="2" maxlength="200" placeholder="Reason likhein" aria-label="Reason" hidden></textarea><div id="whyE" role="alert"></div></div>
+<form method="dialog"><button value="no" autofocus>Back</button><button value="yes" class="red">Confirm</button></form></dialog>
+<div id="msg" role="status" hidden></div>
+<button id="alarm" type="button" hidden></button>
+<div id="print"></div>
+<script>
+document.getElementById("hlogo").src = document.querySelector("#login .logo").src;
+const URL_ = "https://script.google.com/macros/s/AKfycbySTfyrXPXOhBB0ZvSq-2kUCB8PTiBfOx9kkYY3rOoEJu171L0Y8_uAvXPMtGnlH2PX/exec";
+// Bill par chhapne wali jaankari: address aur mobile yahan likhein (khaali chhoda to nahi chhapega)
+const SHOP = {name:"Shri Sharma Dairy & Fast Food", address:"", mobile:""};
+const $ = id => document.getElementById(id);
+const GROUPS = {PENDING:"Pending", ACCEPTED:"Processing", COMPLETED:"Completed", PAID:"Paid", REJECTED:"Rejected"};
+const STATUS = {PENDING:"Pending", ACCEPTED:"Processing", COMPLETED:"Completed", REJECTED:"Rejected"};
+// Token sirf memory mein: page band ya refresh = dobara login
+let token = "", role = "", orders = [], live = [], tab = "PENDING", view = "orders", seen = new Set(), audio, timer, msgTimer;
+const busy = new Set();
+let seq = 0, firstLoad = false, loading = false;
+try { localStorage.removeItem("sdPin"); } catch(e) {}
+
+const today = () => new Date(Date.now() + 330*60000).toISOString().slice(0,10);
+const dmy = d => d.split("-").reverse().join("-");
+const orderId = o => o.date.replace(/-/g,"") + "-" + o.no;
+const sold = o => o.status !== "PENDING" && o.status !== "REJECTED";
+const total = list => list.reduce((s,o) => s + (Number(o.total) || 0), 0);
+const money = list => "₹" + total(list);
+const group = o => role === "owner" && o.status === "COMPLETED" && o.pay === "PAID" ? "PAID" : o.status;
+
+function el(tag, text, cls){
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function row(cells, tag = "td"){ const tr = el("tr"); cells.forEach(c => tr.append(el(tag, c))); return tr; }
+function table(id, head, rows){ $(id).replaceChildren(row(head, "th"), ...rows.map(r => row(r))); }
+function say(text, bad){
+  clearTimeout(msgTimer);
+  $("msg").textContent = text; $("msg").className = bad ? "bad" : ""; $("msg").hidden = false;
+  msgTimer = setTimeout(() => $("msg").hidden = true, 3500);
+}
+async function api(action, data = {}){
+  const sent = token;
+  // latki hui request refresh ko na roke
+  const stop = new AbortController(), wait = setTimeout(() => stop.abort(), action === "backup" ? 90000 : 20000);
+  let r;
+  try { r = await (await fetch(URL_, {method:"POST", body:JSON.stringify({admin:action, token:sent, ...data}), signal:stop.signal})).json(); }
+  finally { clearTimeout(wait); }
+  if (sent !== token) return {ok:false, stale:true};
+  if (r.expired) { leave(r.error); return {ok:false, stale:true}; }
+  return r;
+}
+async function call(action, data){
+  $("busy").hidden = false;
+  try {
+    const r = await api(action, {active:true, ...data});
+    if (!r.ok && !r.stale) say(r.error || "Action failed", true);
+    return r;
+  } catch(e) { say("Internet or server problem. Please try again.", true); return {ok:false}; }
+  finally { $("busy").hidden = true; }
+}
+
+function setPeriod(){
+  const p = $("period").value, t = today(), back = n => new Date(Date.parse(t) - n*86400000).toISOString().slice(0,10);
+  $("from").hidden = $("to").hidden = p !== "c";
+  if (p === "c") return;
+  $("to").value = p === "y" ? back(1) : t;
+  $("from").value = p === "y" ? back(1) : p === "m" ? t.slice(0,8) + "01" : p === "yr" ? t.slice(0,5) + "01-01" : back(Number(p));
+}
+function beep(){
+  if (!audio) return;
+  audio.resume();
+  [0, .3, .6, .9].forEach((at, i) => {
+    const o = audio.createOscillator(), t = audio.currentTime + at;
+    o.type = "square"; o.frequency.value = i % 2 ? 1320 : 880;
+    o.connect(audio.destination); o.start(t); o.stop(t + .22);
+  });
+}
+// Naya order: jab tak Accept/Reject na ho ya alert dabaya na jaye, tab tak bajta rahe
+const unseen = new Set(), TITLE = document.title;
+let ringer, rings = 0;
+function ring(){
+  beep();
+  // alert bajte waqt har 5 second mein check karo ki doosre phone se Accept/Reject to nahi hua
+  if (++rings % 2 === 0) load();
+  try { navigator.vibrate && navigator.vibrate([400,150,400,150,400]); } catch(e) {}
+  document.title = document.title === TITLE ? "🔔 NEW ORDER!" : TITLE;
+}
+function stopAlarm(){
+  unseen.clear(); clearInterval(ringer); ringer = null;
+  try { navigator.vibrate && navigator.vibrate(0); } catch(e) {}
+  document.title = TITLE; $("alarm").hidden = true;
+}
+function syncAlarm(){
+  live.forEach(o => { if (o.status !== "PENDING") unseen.delete(orderId(o)); });
+  if (!unseen.size) return stopAlarm();
+  const newest = live.filter(o => unseen.has(orderId(o))).sort((a, b) => Number(b.no) - Number(a.no))[0];
+  if (role === "staff" && newest) {
+    const txt = el("span", undefined, "txt"), x = el("span", "✕", "x");
+    txt.append(el("b", "New Order Received!" + (unseen.size > 1 ? " (" + unseen.size + ")" : "")), el("br"), "Order No. " + newest.no + " - Table " + newest.table);
+    x.onclick = e => { e.stopPropagation(); stopAlarm(); };
+    $("alarm").replaceChildren("🔊", txt, el("span", "View", "view"), x);
+  } else $("alarm").textContent = "🔔 " + unseen.size + " new order(s)! Tap to view";
+  $("alarm").hidden = false;
+  if (!ringer) { ring(); ringer = setInterval(ring, 2500); }
+}
+// naya order hamesha aaj ka hota hai, isliye period wapas Today
+function showToday(){ if ($("period").value !== "0") { $("period").value = "0"; $("period").onchange(); } }
+$("alarm").onclick = () => { stopAlarm(); tableSel = ""; tab = "PENDING"; showToday(); open_("orders"); };
+// Login ke dauran screen band na ho (jahan browser support kare)
+let lock;
+async function awake(){
+  try { if (token && !document.hidden && (!lock || lock.released)) lock = await navigator.wakeLock.request("screen"); } catch(e) {}
+}
+document.addEventListener("visibilitychange", awake);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+// Tareekh badalte hi Owner aur Staff dono ki screen nayi (Sheet ka data delete nahi hota)
+let dayNow = "";
+function newDay(){
+  if (dayNow === today()) return;
+  dayNow = today(); seq++; orders = []; live = []; seen = new Set(); firstLoad = true; stopAlarm();
+  $("ask").close("no"); $("addDlg").close(); $("editDlg").close(); tableSel = ""; opened.clear(); tab = "PENDING";
+  $("period").value = "0"; $("tfind").value = ""; $("find").value = ""; $("fStatus").value = $("fPay").value = ""; $("by").value = "d";
+  setPeriod(); open_("orders"); scrollTo(0, 0);
+}
+let closed = new Set(); // owner ne band ki hui tables
+async function setClosed(n, on){
+  const r = await call("close", {table:n, on});
+  if (!r.ok) return;
+  seq++; on ? closed.add(n) : closed.delete(n);
+  say("Table " + n + (on ? " is not available" : " is now available")); show(); load();
+}
+async function load(){
+  if (!token) return;
+  newDay();
+  if (busy.size || loading) return;
+  setPeriod();
+  const mine = seq; loading = true;
+  try {
+    const t = today(), from = $("from").value, to = $("to").value, owner = role === "owner";
+    const valid = !owner || (!!from && !!to && from <= to);
+    const hasToday = !owner || (valid && from <= t && t <= to);
+    // ghanti aur Tables hamesha aaj ke orders se: chuni hui dates mein aaj na ho to alag se mangao
+    const [r, extra] = await Promise.all([
+      valid ? api("list", {from, to, active:true}) : null,
+      hasToday ? null : api("list", {from:t, to:t, active:true})
+    ]);
+    if (mine !== seq) return;
+    const bad = [r, extra].find(x => x && !x.ok);
+    if (bad) { if (!bad.stale) say(bad.error, true); return; }
+    orders = r ? r.orders.map(clean) : [];
+    live = !owner ? orders : extra ? extra.orders.map(clean) : orders.filter(o => o.date === dmy(t));
+    closed = new Set((extra || r).closed || []); firstLoad = false;
+    // login par jo order pehle se Pending hain wo bhi bajenge
+    live.forEach(o => { if (o.status === "PENDING" && !seen.has(orderId(o) + o.items)) unseen.add(orderId(o)); });
+    seen = new Set(live.map(o => orderId(o) + o.items));
+    online(true); show(); syncAlarm();
+    if (!valid) say("Invalid date range: From date must be before To date.", true);
+  } catch(e) { online(false); if (mine === seq) say("Could not load orders. Check your internet.", true); }
+  finally { loading = false; if (mine !== seq && token) load(); }
+}
+async function save(o, field, value, reason){
+  const id = orderId(o), old = o[field], sent = token;
+  if (busy.has(id)) return;
+  const data = {date:o.date, key:o.key, row:o.row, status:o.status, pay:o.pay, field, value, reason};
+  busy.add(id); seq++; o[field] = value; delete o.since; if (field === "status") { delete o.reason; if (value === "REJECTED") o.reason = reason; }
+  // aage badhte waqt purana time na dikhe, naya server se aayega
+  if (value === "ACCEPTED" && data.status === "PENDING") delete o.acceptedAt;
+  if (value === "COMPLETED") delete o.completedAt;
+  if (value === "PAID") delete o.paidAt;
+  clean(o); show();
+  const r = await call("set", data);
+  busy.delete(id);
+  if (sent !== token) return;
+  if (!r.ok) { o[field] = old; say("Order No. " + o.no + " was not saved. " + (r.error || "Please try again."), true); }
+  seq++; show(); syncAlarm(); load();
+}
+
+function found(source = orders){
+  const q = $("find").value.trim().toLowerCase();
+  const st = view === "reports" ? $("fStatus").value : "", pay = view === "reports" ? $("fPay").value : "";
+  return source.filter(o => {
+    if (st && o.status !== st) return false;
+    if (pay && o.pay !== pay) return false;
+    if (!q) return true;
+    if (/^\d{1,3}$/.test(q)) return String(o.no) === q;
+    return orderId(o).includes(q) || String(o.no) === q || String(o.name || "").toLowerCase().includes(q) || String(o.mobile || "").includes(q) || o.date.includes(q);
+  });
+}
+const BUTTONS = {
+  owner:{PENDING:[["Reject","REJECTED"],["Accept","ACCEPTED"]], ACCEPTED:[["Move to Pending","PENDING"],["Complete","COMPLETED"]], COMPLETED:[["Move to Processing","ACCEPTED"],["Paid","PAID","pay"]], PAID:[["Unpaid","UNPAID","pay"]], REJECTED:[["Move to Pending","PENDING"]]},
+  staff:{PENDING:[["Reject","REJECTED"],["Accept","ACCEPTED"]], ACCEPTED:[["Move to Pending","PENDING"],["Complete","COMPLETED"]], COMPLETED:[], REJECTED:[["Move to Pending","PENDING"]]}
+};
+// sirf time; order wale din ke alawa kisi din hua ho to saath mein din bhi
+function short(o, t){
+  const [d, clock, ap] = t.split(" ");
+  return clock.slice(0,5) + " " + ap + (d === o.date ? "" : " (" + d.slice(0,5) + ")");
+}
+// jo stage wapas le li gayi, uska purana time hata do
+function clean(o){
+  if (o.status === "PENDING" || o.status === "REJECTED") delete o.acceptedAt;
+  if (o.status !== "COMPLETED") delete o.completedAt;
+  if (o.pay !== "PAID") delete o.paidAt;
+  return o;
+}
+// Har tab mein card ke niche kaunse time dikhane hain
+const CARD_TIMES = {PENDING:[], ACCEPTED:["Pending"], COMPLETED:["Pending","Accepted"], PAID:["Pending","Accepted","Completed"], REJECTED:["Pending"]};
+// har item alag line mein: naam left, quantity (aur owner ko daam) right
+function itemList(text, price){
+  const box = el("div", undefined, "items");
+  String(text || "").split("\n").filter(l => l.trim()).forEach(line => {
+    const m = line.match(/^(.*) x (\d+) = (\d+)$/), r = el("div", undefined, "item");
+    r.append(el("span", m ? m[1] : line));
+    if (m) r.append(el("b", "× " + m[2]));
+    if (m && price) r.append(el("small", "₹" + m[3]));
+    box.append(r);
+  });
+  return box;
+}
+// Reject se pehle pakka poochho (Owner aur Staff dono)
+function askReject(o){
+  const d = $("ask"), id = orderId(o), was = o.status;
+  $("askT").textContent = "Reject Order No. " + o.no + "?";
+  $("askP").textContent = (o.table === "Parcel" ? "Parcel" : "Table " + o.table) + " · " + o.name + " · ₹" + o.total;
+  d.returnValue = "";
+  // har baar khaali form: reason chune bina reject nahi hoga
+  const picks = [...d.querySelectorAll("input[name=why]")], box = $("whyT"), yes = d.querySelector('button[value="yes"]');
+  let reason = "";
+  picks.forEach(p => { p.checked = false; p.onchange = () => { $("whyE").textContent = ""; box.hidden = p.value !== "other"; if (!box.hidden) box.focus(); }; });
+  box.value = ""; box.hidden = true; $("whyE").textContent = ""; $("why").hidden = false;
+  yes.onclick = e => {
+    const p = picks.find(x => x.checked);
+    reason = !p ? "" : p.value === "other" ? box.value.trim() : p.value;
+    if (reason) return;
+    e.preventDefault();
+    $("whyE").textContent = p ? "Reason likhein." : "Reason chunein.";
+    if (p) box.focus();
+  };
+  d.onclose = () => {
+    $("why").hidden = true; yes.onclick = null; // yahi popup table wale sawal mein bhi use hota hai
+    if (d.returnValue !== "yes") return;
+    // popup khula rehte doosre phone se order badal gaya ho sakta hai
+    const now = orders.concat(live).find(x => orderId(x) === id);
+    if (!now || now.status !== was) return say("Order No. " + o.no + " has changed. Please check it again.", true);
+    save(now, "status", "REJECTED", reason);
+  };
+  d.showModal();
+}
+function card(o){
+  const c = el("article", undefined, group(o)), top = el("div", undefined, "top"), body = el("div", undefined, "body"), acts = el("div", undefined, "acts");
+  const info = el("div", undefined, "info");
+  // upar: is tab mein kab aaya (naya order ho to order ka time)
+  const at = o.since ? short(o, o.since) : o.status === "PENDING" ? o.time : "…";
+  info.append(el("small", at + (o.updated ? " (updated)" : "")), el("span", GROUPS[group(o)]));
+  top.append(el("b", "Order No. " + o.no), info);
+  const who = el("div", undefined, "who");
+  // owner card mein table upar box mein hai, yahan dobara nahi
+  if (role !== "owner") who.append(el("span", o.table === "Parcel" ? "Parcel" : "Table " + o.table, "tbl"));
+  who.append(el("span", o.name, "name"));
+  if (o.mobile) { const a = el("a", "📞 " + o.mobile); a.href = "tel:" + o.mobile; who.append(a); }
+  body.append(who, itemList(o.items, true));
+  if (o.note) body.append(el("div", "Note: " + o.note, "note"));
+  if (o.reason) body.append(el("div", "Reason: " + o.reason, "note"));
+  acts.append(el("b", "₹" + o.total, "amt"));
+  const times = [["Pending", o.date + " " + o.time], ["Accepted", o.acceptedAt], ["Completed", o.completedAt], ["Paid", o.paidAt]].filter(x => x[1] && CARD_TIMES[group(o)].includes(x[0])).map(x => x[0] + ": " + short(o, x[1]));
+  if (times.length) body.append(el("div", times.join(" · "), "times"));
+  BUTTONS[role][group(o)].forEach(([text, value, field = "status"]) => {
+    // owner ka aage wala button upar hara hai, niche dobara nahi
+    if (role === "owner" && {PENDING:"ACCEPTED", ACCEPTED:"COMPLETED", COMPLETED:"PAID"}[group(o)] === value) return;
+    const b = el("button", text);
+    b.disabled = busy.has(orderId(o));
+    if (value === "REJECTED") b.className = "rej";
+    b.onclick = () => value === "REJECTED" ? askReject(o) : save(o, field, value);
+    acts.append(b);
+  });
+  body.append(acts);
+  if (role === "owner") {
+    const h = el("button", "History");
+    h.onclick = () => history_(o);
+    acts.append(h);
+  }
+  if (role !== "owner") return staffCard(o, at);
+  // Owner: chhota card, dabane par poora order khulta hai
+  const id = orderId(o), head = el("div", undefined, "ohead"), when = el("div", undefined, "when"), boxes = el("div", undefined, "boxes");
+  const t = el("div"); // date card par nahi, list ke upar ek baar
+  t.append(el("em", "Time: "), at + " · " + GROUPS[group(o)] + (o.updated ? " (updated)" : ""));
+  if (o.reason) t.append(el("div", "Reason: " + o.reason));
+  when.append(t); head.append(when);
+  if (group(o) === "PAID") { // bill sirf paisa milne ke baad
+    const pr = el("button", "🖨️ Print"); pr.onclick = e => { e.stopPropagation(); printOne(o); };
+    head.append(pr);
+  }
+  const next = {PENDING:["✓ Accept","status","ACCEPTED"], ACCEPTED:["✓ Complete","status","COMPLETED"], COMPLETED:["₹ Paid","pay","PAID"]}[group(o)];
+  if (next) {
+    const b = el("button", next[0], "go");
+    b.disabled = busy.has(id);
+    b.onclick = e => { e.stopPropagation(); if (next[2] !== "PAID" || confirm("Mark Order No. " + o.no + " as Paid?")) save(o, next[1], next[2]); };
+    head.append(b);
+  }
+  [["Order ID", "#" + o.no], ["Table No", o.table], ["Total", "₹" + o.total]].forEach(([k, v]) => { const x = el("div", k); x.append(el("b", v)); boxes.append(x); });
+  head.onclick = boxes.onclick = () => { opened.has(id) ? opened.delete(id) : opened.add(id); show(); };
+  body.hidden = !opened.has(id);
+  c.append(head, boxes, body); return c;
+}
+const opened = new Set();
+function staffCard(o, at){
+  const c = el("article", undefined, o.status), top = el("div", undefined, "stop"), grid = el("div", undefined, "sgrid");
+  top.append(el("b", "Order No. " + o.no), el("span", "🕒 " + at + (o.updated ? " (updated)" : "")), el("span", GROUPS[o.status], "pill"));
+  const who = el("div"), mid = el("div"), btns = el("div", undefined, "sbtns");
+  who.append(el("div", o.table === "Parcel" ? "🥡 Parcel" : "🍽️ Table " + o.table), el("div", "👤 " + o.name));
+  if (o.mobile) { const a = el("a", "📞 " + o.mobile); a.href = "tel:" + o.mobile; who.append(a); }
+  mid.append(itemList(o.items));
+  if (o.note) mid.append(el("div", "Note: " + o.note, "note"));
+  if (o.reason) mid.append(el("div", "Reason: " + o.reason, "note"));
+  mid.append(el("div", "₹" + o.total, "sum"));
+  BUTTONS.staff[o.status].forEach(([text, value]) => {
+    const b = el("button", value === "REJECTED" ? "✕ Reject" : text === "Accept" || text === "Complete" ? "✓ " + text : text,
+      value === "REJECTED" ? "no" : text === "Accept" || text === "Complete" ? "yes" : "");
+    b.disabled = busy.has(orderId(o));
+    b.onclick = () => value === "REJECTED" ? askReject(o) : save(o, "status", value);
+    btns.append(b);
+  });
+  grid.append(who, mid, btns); c.append(top, grid); return c;
+}
+function drawStaff(){
+  const n = k => live.filter(o => o.status === k).length;
+  $("bellN").textContent = n("PENDING");
+  const now = new Date(), f = x => now.toLocaleString("en-IN", {timeZone:"Asia/Kolkata", ...x});
+  $("clock").textContent = f({weekday:"short", day:"2-digit", month:"short", year:"numeric"}) + " | " + f({hour:"2-digit", minute:"2-digit", hour12:true}).toUpperCase();
+  const at = view === "profile" || view === "menu" ? view : "orders";
+  document.querySelectorAll("#snav button").forEach(b => b.className = b.dataset.s === at ? "on" : "");
+}
+function goStaff(where, k){
+  if (where === "orders") tab = k || "PENDING";
+  open_(where === "profile" || where === "menu" ? where : "orders"); scrollTo(0, 0);
+  if (where === "menu") loadMenu();
+}
+function online(ok){ $("net").textContent = ok ? "● Online" : "● Offline"; $("net").className = ok ? "" : "off"; }
+let tableSel = "";
+function printOne(o){
+  const bill = el("div", undefined, "bill"), t = el("table");
+  bill.append(el("h2", SHOP.name));
+  if (SHOP.address) bill.append(el("p", SHOP.address));
+  if (SHOP.mobile) bill.append(el("p", "Mobile: " + SHOP.mobile));
+  bill.append(el("hr"), el("p", "Order No. " + o.no + " | " + o.date + " " + o.time),
+    el("p", (o.table === "Parcel" ? "Parcel" : "Table " + o.table) + " | " + o.name));
+  t.append(row(["Item","Qty","Rate","Amount"], "th"),
+    ...parseItems(o.items).map(i => row([i.name, i.qty || "", i.qty ? i.amt / i.qty : "", i.qty ? i.amt : ""])));
+  bill.append(t, el("h3", "Total: ₹" + o.total));
+  if (o.note) bill.append(el("p", "Note: " + o.note));
+  bill.append(el("p", "Dhanyavaad! Phir padhariye."));
+  $("print").replaceChildren(bill);
+  window.print();
+}
+const isOpen = o => !o.released && (o.status === "PENDING" || o.status === "ACCEPTED" || (o.status === "COMPLETED" && o.pay !== "PAID"));
+function drawTables(){
+  $("tables").replaceChildren(...Array.from({length:20}, (_, i) => {
+    const n = String(i + 1), list = openOn(n);
+    // jab tak koi order Paid (ya Reject) na ho, table Unavailable
+    const off = !list.length && closed.has(String(n));
+    const b = el("button", "Table " + n, list.length ? "busy" : off ? "shut" : "free");
+    b.append(el("small", list.length ? "Occupied" : off ? "Not available" : "Available"));
+    // kai order hon to sabse pehle wala stage: Pending > Processing > Completed
+    const stage = ["PENDING","ACCEPTED","COMPLETED"].find(k => list.some(o => o.status === k));
+    if (stage) b.append(el("small", GROUPS[stage], "stage"));
+    if (list.length) b.append(el("small", "₹" + total(list)));
+    b.onclick = () => { if (!list.length) return say("Table " + n + (off ? " is not available" : " is available")); tableSel = n; open_("orders"); scrollTo(0, 0); };
+    const cell = el("div", undefined, list.length ? "cell busy" : off ? "cell shut" : "cell free");
+    cell.append(b);
+    if (list.length) {
+      const free = el("button", "Free table", "freeBtn");
+      free.onclick = () => askFree(n, list);
+      cell.append(free);
+    } else {
+      const t = el("button", off ? "Turn on" : "Turn off", "freeBtn");
+      t.onclick = () => setClosed(String(n), !off);
+      cell.append(t);
+    }
+    return cell;
+  }));
+}
+function tableSummary(){
+  const cells = [...$("tables").children], n = c => cells.filter(x => x.classList.contains(c)).length;
+  $("tsum").replaceChildren(...[["Occupied","busy"],["Available","free"],["Not available","shut"]].map(([text, c]) => {
+    const x = el("span", text); x.prepend(el("b", n(c))); return x;
+  }));
+}
+// Bulk: null = select mode band, warna chune hue table numbers
+let picked = null, bulkRun = "";
+const openOn = n => live.filter(o => String(o.table) === n && isOpen(o));
+// har action sirf un tables par jin par wo lag sakta hai
+function eligible(){
+  const all = [...(picked || [])].sort((a, b) => a - b);
+  return {
+    off: all.filter(n => !openOn(n).length && !closed.has(n)),
+    on: all.filter(n => !openOn(n).length && closed.has(n)),
+    free: all.filter(n => openOn(n).length)
+  };
+}
+function drawBulk(){
+  if (view !== "tables") picked = null;
+  $("bulk").hidden = !picked;
+  document.body.classList.toggle("selecting", !!picked);
+  $("selBtn").textContent = picked ? "Done" : "Select multiple";
+  if (!picked) return;
+  [...$("tables").children].forEach((cell, i) => {
+    const n = String(i + 1), b = cell.firstChild;
+    cell.classList.toggle("picked", picked.has(n));
+    b.setAttribute("aria-pressed", picked.has(n));
+    b.onclick = () => { if (bulkRun) return; picked.has(n) ? picked.delete(n) : picked.add(n); show(); };
+  });
+  const e = eligible();
+  $("bulkN").textContent = bulkRun || picked.size + " selected";
+  [["bOff","Turn off",e.off], ["bOn","Turn on",e.on], ["bFree","Free",e.free]].forEach(([id, text, list]) => {
+    $(id).textContent = text + " (" + list.length + ")";
+    $(id).disabled = !list.length || !!bulkRun;
+  });
+  document.querySelectorAll(".bhead button, #selBtn").forEach(b => b.disabled = !!bulkRun);
+}
+function askBulk(kind){
+  const list = eligible()[kind], d = $("ask");
+  if (!list.length || bulkRun) return;
+  const word = {off:"Turn off", on:"Turn on", free:"Free"}[kind];
+  const due = list.reduce((s, n) => s + total(openOn(n)), 0);
+  $("askT").textContent = word + " " + list.length + " table(s)?";
+  $("askP").textContent = "Table " + list.join(", ") + (kind === "free" ? ". ₹" + due + " is not marked Paid. The orders stay in your records as unpaid." : "");
+  d.returnValue = "";
+  d.onclose = () => { if (d.returnValue === "yes") runBulk(kind, list); };
+  d.showModal();
+}
+// saari tables ek hi request mein; screen turant badalti hai, fail hua to wapas
+async function runBulk(kind, list){
+  const sent = token;
+  const rows = kind === "free" ? list.flatMap(openOn) : [];
+  const set = (n, on) => on ? closed.add(n) : closed.delete(n);
+  const undo = n => {
+    if (kind === "free") rows.forEach(o => { if (String(o.table) === n) o.released = false; });
+    else set(n, kind === "on");
+  };
+  bulkRun = "Saving…"; busy.add("bulk"); seq++;
+  if (kind === "free") rows.forEach(o => { o.released = true; });
+  else list.forEach(n => set(n, kind === "off"));
+  show();
+  const r = await call("bulk", {kind, tables:list});
+  if (sent !== token) return;
+  busy.delete("bulk"); bulkRun = ""; $("selBtn").disabled = false; seq++;
+  const done = r.ok ? r.done : [], failed = list.filter(n => !done.includes(n));
+  failed.forEach(undo);
+  // jo fail hue wahi chune rahenge, taaki dobara try ho sake
+  if (picked) picked = new Set(failed);
+  if (failed.length) say("Not done for Table " + failed.join(", ") + ". " + (r.error || "Please try again."), true);
+  else say(list.length + " table(s) updated");
+  show(); load();
+}
+// number likhne par wahi table; warna status ya customer ke naam se
+function filterTables(){
+  const q = $("tfind").value.trim().toLowerCase();
+  let shown = 0;
+  [...$("tables").children].forEach((cell, i) => {
+    const n = String(i + 1), list = openOn(n);
+    const words = [list.length ? "occupied" : closed.has(n) ? "not available" : "available", ...list.map(o => GROUPS[o.status].toLowerCase())];
+    const hit = !q || (/^\d+$/.test(q) ? n === String(Number(q)) : words.some(w => w.startsWith(q)) || list.some(o => String(o.name || "").toLowerCase().includes(q)));
+    cell.hidden = !hit;
+    if (hit) shown++;
+  });
+  $("tnone").hidden = shown > 0;
+}
+function askFree(n, list){
+  const d = $("ask"), unpaid = total(list);
+  $("askT").textContent = "Make Table " + n + " available?";
+  $("askP").textContent = "₹" + unpaid + " is not marked Paid. The orders stay in your records as unpaid.";
+  d.returnValue = "";
+  d.onclose = async () => {
+    if (d.returnValue !== "yes") return;
+    const r = await call("free", {table:n});
+    if (!r.ok) return;
+    seq++; live.forEach(o => { if (String(o.table) === n) o.released = true; });
+    say("Table " + n + " is now available"); show(); load();
+  };
+  d.showModal();
+}
+function show(){
+  if (!role) return;
+  const sales = orders.filter(sold), paid = sales.filter(o => o.pay === "PAID");
+  $("count").textContent = orders.filter(o => o.status !== "REJECTED").length;
+  $("sum").textContent = money(sales);
+  $("paid").textContent = money(paid);
+  $("due").textContent = "₹" + (total(sales) - total(paid));
+  const all = found(), keys = Object.keys(BUTTONS[role]);
+  $("tabs").replaceChildren(...keys.map(k => {
+    const b = el("button", GROUPS[k] + "\n" + all.filter(o => group(o) === k).length, tab === k ? "red" : "");
+    b.onclick = () => { tab = k; show(); };
+    return b;
+  }));
+  const list = tableSel ? found(live).filter(o => String(o.table) === tableSel && isOpen(o)) : all.filter(o => group(o) === tab);
+  if ((tab === "PENDING" || tab === "ACCEPTED")) list.reverse();
+  $("tabs").hidden = !!tableSel; $("tableTag").hidden = !tableSel;
+  $("tableTag").textContent = "Table " + tableSel + " orders  ✕";
+  drawStaff();
+  if (role === "owner") {
+    const part = (k, v) => { const x = el("span", k + ": "); x.append(el("b", v)); return x; };
+    // Tables screen par neeche ka total bhi aaj ka
+    const ts = view === "tables" ? live.filter(sold) : sales, tp = ts.filter(o => o.pay === "PAID");
+    $("totals").replaceChildren(part("Paid", money(tp)), part("Unpaid", "₹" + (total(ts) - total(tp))), part("Total", money(ts)));
+    drawTables(); tableSummary(); drawBulk(); filterTables();
+  }
+  // date har card par nahi, us din ke orders ke upar ek baar
+  let day = "";
+  $("list").replaceChildren(...list.flatMap(o => {
+    if (role === "staff" || o.date === day) return [card(o)];
+    day = o.date;
+    return [el("div", "Date: " + day, "day"), card(o)];
+  }));
+  if (!list.length) $("list").append(el("p", firstLoad ? "⏳ Loading orders…" : "No orders in this list."));
+  if (view === "reports") reports(all);
+}
+// order ki har line "naam x qty = rakam"
+function parseItems(text){
+  return String(text || "").split("\n").filter(l => l.trim()).map(l => {
+    const m = l.match(/^(.*) x (\d+) = (\d+)$/);
+    return m ? {name:m[1], qty:Number(m[2]), amt:Number(m[3])} : {name:l, qty:0, amt:0};
+  });
+}
+function bucket(date){
+  const [d, m, y] = date.split("-");
+  if ($("by").value === "m") return y + "-" + m;
+  const t = new Date(Date.UTC(y, m - 1, d));
+  if ($("by").value === "w") t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7);
+  return t.toISOString().slice(0,10);
+}
+function reports(all){
+  const sales = all.filter(sold), paid = sales.filter(o => o.pay === "PAID"), due = sales.filter(o => o.pay !== "PAID");
+  table("summary", ["", "Value"], [["Total orders", all.filter(o => o.status !== "REJECTED").length], ...Object.entries(STATUS).map(([k,t]) => [t + " orders", all.filter(o => o.status === k).length]), ["Total sales", money(sales)], ["Paid sales", money(paid)], ["Unpaid amount", money(due)]]);
+  const sold_ = new Map();
+  sales.forEach(o => parseItems(o.items).forEach(i => {
+    if (!i.qty) return;
+    const x = sold_.get(i.name) || {qty:0, amt:0};
+    x.qty += i.qty; x.amt += i.amt; sold_.set(i.name, x);
+  }));
+  table("topItems", ["Item","Qty","Sales"], [...sold_].sort((a, b) => b[1].qty - a[1].qty || b[1].amt - a[1].amt).map(([name, x]) => [name, x.qty, "₹" + x.amt]));
+  const days = [...new Set(sales.map(o => o.date))];
+  table("days", ["Date","Orders","Sales","Paid","Unpaid"], days.map(d => { const l = sales.filter(o => o.date === d); return [d, l.length, money(l), money(l.filter(o => o.pay === "PAID")), money(l.filter(o => o.pay !== "PAID"))]; }));
+  table("pays", ["Payment","Orders","Amount"], [["Paid", paid.length, money(paid)], ["Unpaid", due.length, money(due)]]);
+  const sums = {};
+  sales.forEach(o => { const k = bucket(o.date); sums[k] = (sums[k] || 0) + (Number(o.total) || 0); });
+  const max = Math.max(1, ...Object.values(sums));
+  $("chart").replaceChildren(...Object.keys(sums).sort().map(k => {
+    const r = el("div", undefined, "bar"), line = el("i");
+    line.style.width = sums[k] / max * 100 + "%";
+    const track = el("div"); track.append(line);
+    r.append(el("span", ($("by").value === "w" ? "Week " : "") + dmy(k)), track, el("b", "₹" + sums[k]));
+    return r;
+  }));
+  if (!sales.length) $("chart").append(el("p", "No sales in this period."));
+}
+// o diya ho to ek order ki history (date title mein hai), warna poora Audit Log
+function logTable(log, title, o){
+  $("logTitle").textContent = title;
+  const word = v => v === "ACCEPTED" ? "PROCESSING" : v;
+  const change = r => r[6] ? word(r[6]) + " → " + word(r[7]) + (r[9] ? " (" + r[9] + ")" : "") : r[9];
+  if (o) return table("log", ["Time","User","Change"], log.map(r => [short(o, r[0]), r[1], change(r)]));
+  let day = "";
+  const rows = [row(["Time","User","Action","Order","Change"], "th")];
+  log.forEach(r => {
+    const d = r[0].split(" ")[0];
+    if (d !== day) { day = d; const tr = row(["Date: " + d], "th"); tr.firstChild.colSpan = 5; rows.push(tr); }
+    rows.push(row([short({date:d}, r[0]), r[1], r[3], r[8] ? r[8] + (r[4] === d ? "" : " (" + r[4].slice(0,5) + ")") : "", change(r)]));
+  });
+  $("log").replaceChildren(...rows);
+}
+// ek order ke chaaron time turant, poori history server se aate hi
+async function history_(o){
+  open_("audit"); scrollTo(0, 0);
+  const title = "Order No. " + o.no + " (" + o.date + ")";
+  $("timeTitle").textContent = title + " time"; $("timeBox").hidden = false;
+  const times = log => {
+    const last = (action, to) => { const x = log.filter(r => r[3] === action && r[7] === to && (to !== "ACCEPTED" || r[6] === "PENDING")).pop(); return x && x[0]; };
+    const stage = (done, t) => done && t ? short(o, t) : "Not recorded";
+    table("times", ["Stage","Time"], [
+      ["Pending", short(o, o.date + " " + o.time)],
+      ["Accepted", stage(o.status !== "PENDING" && o.status !== "REJECTED", last("STATUS","ACCEPTED") || o.acceptedAt)],
+      ["Completed", stage(o.status === "COMPLETED", last("STATUS","COMPLETED") || o.completedAt)],
+      ...(role === "owner" ? [["Paid", stage(o.pay === "PAID", last("PAYMENT","PAID") || o.paidAt)]] : [])]);
+  };
+  times([]);
+  const wanted = $("logTitle").textContent = title + " all history";
+  $("log").replaceChildren(row(["⏳ Loading…"]));
+  const r = await call("history", {date:o.date, key:o.key});
+  if (r.ok && $("logTitle").textContent === wanted) { times(r.log); logTable(r.log, wanted, o); }
+}
+// Menu: ek click mein dish khatam / wapas available
+let menuList = [];
+async function loadMenu(){
+  $("mlist").replaceChildren(el("p", "⏳ Loading…"));
+  const r = await call("menu");
+  if (r.ok) { menuList = r.items; drawMenu(); } else $("mlist").replaceChildren(el("p", "Menu did not load. Open Menu again."));
+}
+function drawMenu(){
+  const q = $("mfind").value.trim().toLowerCase(), groups = new Map();
+  menuList.filter(x => (x.name + " " + x.hindi + " " + x.category).toLowerCase().includes(q))
+    .forEach(x => { if (!groups.has(x.category)) groups.set(x.category, []); groups.get(x.category).push(x); });
+  const off = menuList.filter(x => x.off).length;
+  $("mcount").textContent = menuList.length + " items" + (off ? ", " + off + " not available" : "");
+  $("addBtn").hidden = role !== "owner";
+  const boxes = [...groups].map(([cat, list]) => {
+    const box = el("div", undefined, "mcat");
+    box.append(el("h3", cat || "Uncategorized"));
+    list.forEach(x => {
+      const line = el("div", undefined, x.off ? "mrow isoff" : "mrow"), name = el("div", undefined, "mname");
+      name.append(el("b", x.name));
+      if (x.hindi) name.append(el("small", x.hindi));
+      // purana Code.gs daam nahi bhejta: tab daam mat dikhao
+      if (x.full) name.append(el("span", x.half ? "Full ₹" + x.full + "  |  Half ₹" + x.half : "₹" + x.full));
+      const b = el("button", undefined, x.off ? "sw off" : "sw");
+      b.setAttribute("role", "switch"); b.setAttribute("aria-checked", String(!x.off));
+      b.type = "button";
+      b.setAttribute("aria-label", x.off ? "Make " + x.name + " available" : "Mark " + x.name + " not available");
+      b.onclick = async () => {
+        b.disabled = true;
+        const r = await call("item", {row:x.row, name:x.name, off:!x.off});
+        if (r.ok) { x.off = !x.off; say(x.name + (x.off ? " marked not available" : " is available again")); drawMenu(); }
+        else b.disabled = false;
+      };
+      const right = el("div", undefined, "mright");
+      if (x.off) right.append(el("em", "Not available"));
+      right.append(b);
+      if (role === "owner") {
+        const ed = el("button", "✎ Edit", "edit");
+        ed.type = "button"; ed.onclick = () => openEdit(x);
+        right.append(ed);
+      }
+      line.append(name, right); box.append(line);
+    });
+    return box;
+  });
+  $("mlist").replaceChildren(...(boxes.length ? boxes : [el("p", "No dish found.")]));
+}
+// "I don't know": dish ke naam se milti category, na mile to bina category
+const HINTS = [["south", /dosa|idli|uttapam|vada|sambh?ar/], ["chinese", /noodle|manchurian|chowmein|fried rice|chilli/], ["pizza", /pizza/], ["burger", /burger/],
+  ["sandwich", /sandwich|toast/], ["pasta", /pasta|macaroni/], ["momo", /momo/], ["soup", /soup/], ["drink", /shake|lassi|coffee|juice|soda|cold|mojito|water/], ["snack", /samosa|kachori|poha|pakod|pav|chaat|fries/]];
+function guessCategory(name){
+  const n = name.toLowerCase(), cats = [...new Set(menuList.map(x => x.category))].filter(Boolean);
+  for (const [part, words] of HINTS) {
+    const c = words.test(n) && cats.find(x => x.toLowerCase().includes(part));
+    if (c) return c;
+  }
+  // warna jis category mein aise naam wali dish pehle se ho
+  const mine = n.split(/\s+/).filter(w => w.length > 2 && !/^(veg|special|spl|sharma's|masala|plain|paneer|cheese|butter)$/.test(w));
+  let best = "", top = 0;
+  cats.forEach(c => {
+    const score = menuList.filter(x => x.category === c && x.name.toLowerCase().split(/\s+/).some(w => mine.includes(w))).length;
+    if (score > top) { top = score; best = c; }
+  });
+  return best;
+}
+function showGuess(){
+  const name = $("aName").value.trim();
+  $("aHint").textContent = $("aCat").value !== "__auto" ? "" : !name ? "Type the item name to see the category." : "Category: " + (guessCategory(name) || "Uncategorized (no match found)");
+  if ($("aCat").value === "__suggest") showSuggestions(name);
+}
+// "Suggest category": 3 tak sujhav, admin jis par tap kare wahi lagegi
+const NAMES = {south:"South Indian", chinese:"Chinese", pizza:"Pizza", burger:"Burger", sandwich:"Sandwich", pasta:"Pasta", momo:"Momos", soup:"Soup", drink:"Cold Drinks", snack:"Indian Snacks"};
+function showSuggestions(name){
+  if (!name) { $("aHint").textContent = "Type the item name to see suggestions."; return; }
+  const cats = [...new Set(menuList.map(x => x.category))].filter(Boolean), found = [];
+  const add = c => { if (c && !found.some(x => x.toLowerCase() === c.toLowerCase())) found.push(c); };
+  add(guessCategory(name));
+  HINTS.forEach(([part, words]) => { if (words.test(name.toLowerCase())) add(cats.find(x => x.toLowerCase().includes(part)) || NAMES[part]); });
+  const words = name.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+  cats.filter(c => menuList.some(x => x.category === c && x.name.toLowerCase().split(/\s+/).some(w => words.includes(w)))).forEach(add);
+  if (!found.length) { $("aHint").textContent = "No suggestion found. Choose a category from the list."; return; }
+  $("aHint").replaceChildren(...found.slice(0, 3).map(c => {
+    const have = cats.includes(c), b = el("button", have ? c : c + " (new)");
+    b.type = "button";
+    b.onclick = () => {
+      $("aCat").value = have ? c : "__new"; $("newBox").hidden = have; if (!have) $("aNew").value = c;
+      $("aHint").textContent = ""; $("addErr").textContent = "";
+    };
+    return b;
+  }));
+}
+function openAdd(){
+  $("addForm").reset(); $("addErr").textContent = "";
+  const opt = (value, text) => { const o = el("option", text); o.value = value; return o; };
+  $("aCat").replaceChildren(opt("", "Choose category"), ...[...new Set(menuList.map(x => x.category))].filter(Boolean).map(c => opt(c, c)), opt("__new", "+ Create new category"), opt("__none", "Uncategorized"), opt("__auto", "Auto-select category"), opt("__suggest", "Suggest category"));
+  $("aHint").textContent = "";
+  $("newBox").hidden = true;
+  $("addDlg").showModal();
+}
+async function saveItem(e){
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  const pick = v("aCat"), data = {category:pick === "__new" ? v("aNew") : pick === "__none" ? "" : pick === "__auto" ? guessCategory(v("aName")) : pick, name:v("aName"), hindi:v("aHindi"), full:v("aFull"), half:v("aHalf")};
+  const bad = pick === "__suggest" ? "Tap a suggested category, or choose one from the list." : !pick || (pick === "__new" && !data.category) ? "Choose or create a category." : !data.name ? "Enter the item name." : !/^[1-9]\d*$/.test(data.full) ? "Enter the price in numbers." :
+    data.half && !(/^[1-9]\d*$/.test(data.half) && +data.half < +data.full) ? "Half price must be less than full price." : "";
+  $("addErr").textContent = bad;
+  if (bad) return;
+  $("addSave").disabled = true;
+  const r = await call("add", data);
+  $("addSave").disabled = false;
+  if (!r.ok) { $("addErr").textContent = r.error || "Item was not saved."; return; }
+  $("addDlg").close(); say(data.name + " added" + (data.category ? " in " + data.category : " as Uncategorized")); $("mfind").value = ""; loadMenu();
+}
+let editing = null;
+function openEdit(x){
+  editing = x;
+  $("eT").textContent = x.name; $("eFull").value = x.full || ""; $("eHalf").value = x.half || "";
+  $("eErr").textContent = ""; $("eSave").disabled = $("eDel").disabled = false;
+  $("editDlg").showModal();
+}
+async function sendEdit(action, data, done){
+  const x = editing;
+  $("eSave").disabled = $("eDel").disabled = true;
+  const r = await call(action, {row:x.row, name:x.name, ...data});
+  $("eSave").disabled = $("eDel").disabled = false;
+  if (!r.ok) { $("eErr").textContent = r.error || "Not saved. Please try again."; return; }
+  $("editDlg").close(); say(x.name + done); loadMenu();
+}
+$("editForm").onsubmit = e => {
+  e.preventDefault();
+  const full = $("eFull").value.trim(), half = $("eHalf").value.trim();
+  const bad = !/^[1-9]\d*$/.test(full) ? "Enter the price in numbers." : half && !(/^[1-9]\d*$/.test(half) && +half < +full) ? "Half price must be less than full price." : "";
+  $("eErr").textContent = bad;
+  if (!bad) sendEdit("price", {full, half}, " price updated");
+};
+$("eDel").onclick = () => { if (confirm("Delete " + editing.name + " from the menu? This cannot be undone here.")) sendEdit("remove", {}, " deleted"); };
+$("eClose").onclick = () => $("editDlg").close();
+function open_(v){
+  view = v; $("timeBox").hidden = true;
+  if (v !== "settings") { $("new").value = ""; hidePassword(); }
+  ["orders","tables","menu","reports","audit","settings","profile"].forEach(x => $("v-" + x).hidden = x !== v);
+  $("tools").hidden = role === "staff" ? v !== "orders" : v === "audit" || v === "settings" || v === "tables" || v === "menu";
+  $("clear").hidden = v !== "reports";
+  $("totals").hidden = v === "menu" || v === "settings";
+  document.querySelectorAll("#nav button").forEach(b => b.className = b.dataset.view === v ? "on" : "");
+  show();
+}
+
+const HEAD = ["Date","Time","Order No","Name","Mobile","Table","Items","Note","Total","Status","Payment","Accepted at","Completed at","Paid at","Reason"];
+const line = o => [o.date, o.time, o.no, o.name, o.mobile, o.table, o.items, o.note, o.total, STATUS[o.status], o.pay === "PAID" ? "Paid" : "Unpaid", o.acceptedAt || "", o.completedAt || "", o.paidAt || "", o.reason || ""];
+$("csv").onclick = () => {
+  const cell = v => { let s = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const text = [HEAD, ...found().map(line)].map(r => r.map(cell).join(",")).join("\r\n");
+  const a = el("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + text], {type:"text/csv"}));
+  a.download = "orders_" + $("from").value + "_" + $("to").value + ".csv";
+  a.click();
+};
+$("prn").onclick = () => {
+  const list = found(), sales = list.filter(sold), paid = sales.filter(o => o.pay === "PAID"), t = el("table");
+  t.append(row(HEAD.slice(0,11), "th"), ...list.map(o => row(line(o).slice(0,11))));
+  $("print").replaceChildren(el("h2", "Sharma Dairy: " + dmy($("from").value) + " to " + dmy($("to").value)),
+    el("p", "Sales " + money(sales) + " | Paid " + money(paid) + " | Unpaid ₹" + (total(sales) - total(paid))), t);
+  window.print();
+};
+
+function leave(text){
+  $("ask").close("no"); $("addDlg").close(); $("editDlg").close();
+  clearInterval(timer); stopAlarm(); if (lock) lock.release().catch(() => {}); seq++; token = role = ""; orders = []; live = []; seen = new Set(); busy.clear();
+  $("list").replaceChildren(); $("print").replaceChildren(); ["summary","topItems","days","pays","log","chart"].forEach(i => $(i).replaceChildren());
+  $("pw").reset(); $("sec").reset(); $("secState").textContent = ""; $("find").value = ""; $("export").open = false;
+  $("panel").hidden = true; $("login").hidden = false; document.body.classList.remove("own", "staff"); tableSel = ""; opened.clear(); picked = null; bulkRun = ""; $("tfind").value = ""; $("bulk").hidden = true; document.body.classList.remove("selecting"); $("selBtn").disabled = false; $("pin").value = ""; showPin(false); $("err").textContent = text || "";
+}
+function showPin(on){
+  $("pin").type = on ? "text" : "password";
+  $("eye").textContent = on ? "Hide" : "Show"; $("eye").setAttribute("aria-pressed", on);
+}
+$("eye").onclick = () => showPin($("pin").type === "password");
+document.querySelectorAll("#form .roles button").forEach(b => b.onclick = () => {
+  $("user").value = b.dataset.u; $("err").textContent = "";
+  document.querySelectorAll("#form .roles button").forEach(x => x.setAttribute("aria-pressed", x === b));
+});
+// login page khulte hi server ko jaga do, taaki Login dabane par kam intezaar ho
+fetch(URL_ + "?q=ping", {cache:"no-store"}).catch(() => {});
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  $("go").disabled = true; $("err").textContent = "Please wait…";
+  try {
+    let device = "";
+    try { device = localStorage.getItem("sdAdminDevice") || ""; } catch (e) {}
+    if (!device) {
+      device = Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+      try { localStorage.setItem("sdAdminDevice", device); } catch (e) {}
+    }
+    const r = await api("login", {user:$("user").value, password:$("pin").value, device});
+    if (!r.ok) { $("err").textContent = r.error || "Login failed"; return; }
+    token = r.token; role = r.role; tab = "PENDING";
+    $("pin").value = ""; showPin(false); $("err").textContent = ""; $("login").hidden = true; $("panel").hidden = false;
+    $("who").textContent = role === "owner" ? "Owner" : "Staff";
+    $("panelName").textContent = role === "owner" ? "Admin Panel" : "Staff Panel";
+    $("ownerMenu").style.display = role === "owner" ? "contents" : "none";
+    $("stats").hidden = true; $("bar").hidden = false; document.body.classList.toggle("own", role === "owner"); document.body.classList.toggle("staff", role === "staff");
+    tableSel = ""; opened.clear();
+    $("period").value = "0"; $("fStatus").value = $("fPay").value = ""; setPeriod();
+    firstLoad = true; dayNow = today(); open_("orders"); load(); clearInterval(timer); timer = setInterval(load, 15000); awake();
+  } catch(err) { $("err").textContent = "Could not connect to the server. Check your internet."; }
+  finally { $("go").disabled = false; }
+};
+$("out").onclick = () => { api("logout").catch(() => {}); leave(""); };
+document.querySelectorAll("[data-view]").forEach(b => b.onclick = async () => {
+  $("export").open = false; tableSel = ""; open_(b.dataset.view);
+  if (view === "settings") security();
+  if (view === "menu") loadMenu();
+  if (view === "audit") { $("logTitle").textContent = "Audit Log"; $("log").replaceChildren(); const r = await call("audit"); if (r.ok) logTable(r.log, "Audit Log (last 200)"); }
+});
+$("export").querySelector("div").addEventListener("click", () => { $("export").open = false; });
+// 24 characters: capital, small, number aur special sab zaroor (milte-julte 0/O, 1/l/I nahi)
+function strongPassword(){
+  const sets = ["ABCDEFGHJKMNPQRSTUVWXYZ", "abcdefghjkmnpqrstuvwxyz", "23456789", "!@#$%^&*()-_=+[]{}:;,.?/<>~|"];
+  const all = sets.join(""), limit = 4294967296 - 4294967296 % all.length, box = new Uint32Array(1);
+  const pick = () => { do crypto.getRandomValues(box); while (box[0] >= limit); return all[box[0] % all.length]; };
+  let p;
+  do p = Array.from({length:24}, pick).join("");
+  while (!sets.every(s => [...p].some(c => s.includes(c))));
+  return p;
+}
+function hidePassword(){ $("new").type = "password"; $("copyPw").hidden = $("pwHint").hidden = true; }
+$("suggest").onclick = () => {
+  $("new").value = strongPassword(); $("new").type = "text";
+  $("copyPw").hidden = $("pwHint").hidden = false;
+};
+$("copyPw").onclick = async () => {
+  try { await navigator.clipboard.writeText($("new").value); say("Password copied"); }
+  catch(e) { $("new").select(); say("Could not copy. Press and hold the password to copy it.", true); }
+};
+$("pw").onreset = hidePassword;
+$("pw").onsubmit = async e => {
+  e.preventDefault();
+  const target = $("target").value, r = await call("password", {target, current:$("cur").value, password:$("new").value});
+  if (!r.ok) return;
+  $("pw").reset();
+  if (target === "owner") leave("Password changed. Log in with the new password."); else say("Staff password changed");
+};
+// Advanced Security: "chalu" tabhi dikhao jab server khud confirm kare
+async function security(data){
+  const state = $("secState"), sent = token;
+  $("secOn").disabled = $("secOff").disabled = true; state.className = ""; state.textContent = "Checking…";
+  let r;
+  try { r = await api("security", {active:true, ...data}); } catch(e) { r = {ok:false, error:"Internet or server problem."}; }
+  $("secOn").disabled = $("secOff").disabled = false;
+  if (sent !== token || r.stale) return;
+  const x = r.ok && r.security;
+  if (!x) { state.className = ""; state.textContent = "Status unavailable. Security must be set up on the server." + (r.error ? " (" + r.error + ")" : ""); return; }
+  state.className = x.on ? "on" : "off"; $("secOff").hidden = !x.on;
+  state.textContent = x.on ? "On  |  Current code: " + x.code : "Off  |  Orders do not need a code";
+  if (data && data.set) { $("secCode").value = ""; say(x.on ? "Security enabled" : "Security disabled"); }
+}
+$("sec").onsubmit = e => { e.preventDefault(); security({set:true, on:true, code:$("secCode").value}); };
+$("secOff").onclick = () => security({set:true, on:false});
+$("backup").onclick = async () => { const r = await call("backup"); if (r.ok) say("Backup created: " + r.name); };
+$("mfind").oninput = drawMenu;
+$("aCat").onchange = () => { $("newBox").hidden = $("aCat").value !== "__new"; if (!$("newBox").hidden) $("aNew").focus(); showGuess(); };
+$("aName").oninput = showGuess;
+$("addBtn").onclick = openAdd; $("addForm").onsubmit = saveItem; $("addClose").onclick = () => $("addDlg").close();
+$("period").onchange = $("from").onchange = $("to").onchange = () => { seq++; orders = []; firstLoad = true; setPeriod(); show(); load(); };
+document.querySelectorAll("#snav button").forEach(b => b.onclick = () => goStaff(b.dataset.s));
+$("bell").onclick = () => { tableSel = ""; showToday(); goStaff("orders", "PENDING"); };
+$("soundTest").onclick = () => { audio = audio || new AudioContext(); beep(); };
+$("out2").onclick = () => $("out").click();
+addEventListener("offline", () => online(false)); addEventListener("online", () => online(true));
+$("selBtn").onclick = () => { picked = picked ? null : new Set(); show(); };
+document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => {
+  const all = [...$("tables").children].flatMap((c, i) => c.hidden ? [] : [String(i + 1)]), k = b.dataset.pick;
+  picked = new Set(k === "all" ? all : k === "busy" ? all.filter(n => openOn(n).length) : []);
+  show();
+});
+$("bOff").onclick = () => askBulk("off"); $("bOn").onclick = () => askBulk("on"); $("bFree").onclick = () => askBulk("free");
+$("tfind").oninput = filterTables;
+$("tableTag").onclick = () => { tableSel = ""; show(); };
+$("find").oninput = $("fStatus").onchange = $("fPay").onchange = $("by").onchange = show;
+$("clear").onclick = () => { $("find").value = ""; $("fStatus").value = $("fPay").value = ""; show(); };
+document.addEventListener("click", () => { try { audio = audio || new AudioContext(); audio.resume(); } catch(e) {} });
+$("from").value = $("to").value = today(); setPeriod();
+</script>
+</body>
+</html>
