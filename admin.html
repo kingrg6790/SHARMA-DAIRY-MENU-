@@ -327,6 +327,24 @@ article{border-radius:11px}
 #editDlg .two{display:flex;gap:8px}#editDlg .two>button{flex:1}#editDlg button{min-height:46px}
 #eErr{color:#c1121f;font-weight:700;margin-bottom:8px}#eDel{width:100%;margin-top:8px;background:#fff;border-color:#c1121f;color:#c1121f}
 .mright .edit{font-size:12px;padding:4px 12px}
+.staff article.sc{padding:0;border:1px solid #e4e7ec;border-left:5px solid #f79009;border-radius:12px;background:#fff;color:#1a1d23;overflow:hidden}
+.staff article.sc.ACCEPTED{border-left-color:#175cd3}.staff article.sc.COMPLETED{border-left-color:#067647}.staff article.sc.REJECTED{border-left-color:#b42318}
+.sc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 6px}.sc-meta b{display:block;font-size:18px}.sc-meta small{color:#667085;font-size:12px}
+.sc .pill{font-size:11px;font-weight:700;background:#fef0c7;color:#93370d}.sc.ACCEPTED .pill{background:#e0edff;color:#175cd3}.sc.COMPLETED .pill{background:#dcfae6;color:#067647}.sc.REJECTED .pill{background:#fee4e2;color:#b42318}
+.sc-who{display:flex;justify-content:space-between;gap:8px;padding:0 12px 8px;font-size:14px;font-weight:600}.sc-who a{color:#175cd3;text-decoration:none;white-space:nowrap}
+.sc .items{margin:0;padding:6px 12px;border:0;border-top:1px solid #eef0f3;font-size:14px}.sc .items .item{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border:0;background:none}
+.sc-note{margin:0 12px 8px;padding:6px 10px;border-radius:8px;background:#fffaeb;font-size:13px}
+.sc-sum{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-top:1px solid #eef0f3;font-size:13px;color:#667085}.sc-sum b{font-size:18px;color:#1a1d23}
+.sc-btns{display:flex;gap:8px;padding:0 12px 12px}.sc-btns:empty{display:none}.sc-btns button{flex:1;min-height:42px;border-radius:9px;font-size:14px;font-weight:700;background:#fff;border:1px solid #cfd4dc;color:#344054}
+.sc-btns button.yes{flex:2;background:#067647;border-color:#067647;color:#fff}.sc-btns button.no{color:#b42318;border-color:#fda29b}
+#billDlg{border:0;border-radius:16px;padding:18px;width:min(340px,90vw);box-sizing:border-box;text-align:center}#billDlg::backdrop{background:#0008}#billDlg h3{margin:0}
+#billDlg button,#billDlg a{display:block;box-sizing:border-box;width:100%;margin-top:8px;padding:11px;border-radius:10px;border:1px solid #cfd4dc;background:#fff;color:#1a1d23;font-weight:700;font-size:14px;text-decoration:none}
+#billDlg a{background:#128a32;border-color:#128a32;color:#fff}#billDlg a[hidden]{display:none}
+#v-settings .tg{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin:0;font-size:14px}
+#v-settings .tg input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:48px;min-height:0;height:28px;margin:0;padding:0;border:0;border-radius:28px;background:#bbb}
+#v-settings .tg input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+#v-settings .tg input:checked{background:#128a32}#v-settings .tg input:checked::after{left:23px}
+#v-settings #dMore{border-top:1px solid #eee;margin-bottom:12px}#v-settings #dMore[hidden],#v-settings #dMore input[hidden]{display:none}#v-settings #dMore>input{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -404,6 +422,13 @@ article{border-radius:11px}
         <button class="red" id="secOn">Save and turn on</button>
         <button type="button" id="secOff" hidden>Turn off</button>
       </form>
+      <div class="box" id="dlvSet"><h3>Home delivery</h3><p class="sub">Let customers order to their address</p>
+        <label class="tg">Home delivery<input type="checkbox" id="dOn"></label>
+        <div id="dMore">
+          <label class="tg">Minimum items<input type="checkbox" id="dIOn"></label><input id="dI" inputmode="numeric" maxlength="3" placeholder="Number of items" aria-label="Minimum items">
+          <label class="tg">Minimum order amount<input type="checkbox" id="dAOn"></label><input id="dA" inputmode="numeric" maxlength="6" placeholder="Amount ₹" aria-label="Minimum amount">
+        </div>
+        <button type="button" class="red" id="dSave">Save</button></div>
       <div class="box"><h3>Backup</h3><p class="sub">Save a copy of your orders and menu to Google Drive</p><button id="backup">Create backup</button></div>
     </section>
   </main>
@@ -435,8 +460,11 @@ article{border-radius:11px}
 <div class="two"><button type="button" id="eClose">Cancel</button><button id="eSave" class="red">Save price</button></div>
 <button type="button" id="eDel">Delete item</button>
 </form></dialog>
+<dialog id="billDlg" aria-labelledby="bT"><h3 id="bT"></h3><p id="bP"></p>
+<a id="bWa" target="_blank" rel="noopener">Send on WhatsApp</a><button type="button" id="bPdf">Share PDF</button><button type="button" id="bPrint">Print</button>
+<form method="dialog"><button>Close</button></form></dialog>
 <dialog id="ask" aria-labelledby="askT"><h3 id="askT"></h3><p id="askP"></p>
-<div id="why" hidden><label><input type="radio" name="why" value="Fake order"> Fake order</label><label><input type="radio" name="why" value="other"> Other reason</label>
+<div id="why" hidden><label><input type="radio" name="why" value="Fake order"> Fake order</label><label><input type="radio" name="why" value="Item not available"> Item not available</label><label><input type="radio" name="why" value="other"> Other reason</label>
 <textarea id="whyT" rows="2" maxlength="200" placeholder="Reason likhein" aria-label="Reason" hidden></textarea><div id="whyE" role="alert"></div></div>
 <form method="dialog"><button value="no" autofocus>Back</button><button value="yes" class="red">Confirm</button></form></dialog>
 <div id="msg" role="status" hidden></div>
@@ -446,7 +474,7 @@ article{border-radius:11px}
 document.getElementById("hlogo").src = document.querySelector("#login .logo").src;
 const URL_ = "https://script.google.com/macros/s/AKfycbySTfyrXPXOhBB0ZvSq-2kUCB8PTiBfOx9kkYY3rOoEJu171L0Y8_uAvXPMtGnlH2PX/exec";
 // Bill par chhapne wali jaankari: address aur mobile yahan likhein (khaali chhoda to nahi chhapega)
-const SHOP = {name:"Shri Sharma Dairy & Fast Food", address:"", mobile:""};
+const SHOP = {name:"Shri Sharma Dairy & Fast Food", address:"Sandiya Road, Pipariya", mobile:"8989900857"};
 const $ = id => document.getElementById(id);
 const GROUPS = {PENDING:"Pending", ACCEPTED:"Processing", COMPLETED:"Completed", PAID:"Paid", REJECTED:"Rejected"};
 const STATUS = {PENDING:"Pending", ACCEPTED:"Processing", COMPLETED:"Completed", REJECTED:"Rejected"};
@@ -557,7 +585,7 @@ let dayNow = "";
 function newDay(){
   if (dayNow === today()) return;
   dayNow = today(); seq++; orders = []; live = []; seen = new Set(); firstLoad = true; stopAlarm();
-  $("ask").close("no"); $("addDlg").close(); $("editDlg").close(); tableSel = ""; opened.clear(); tab = "PENDING";
+  $("ask").close("no"); $("addDlg").close(); $("editDlg").close(); $("billDlg").close();
   $("period").value = "0"; $("tfind").value = ""; $("find").value = ""; $("fStatus").value = $("fPay").value = ""; $("by").value = "d";
   setPeriod(); open_("orders"); scrollTo(0, 0);
 }
@@ -589,6 +617,7 @@ async function load(){
     orders = r ? r.orders.map(clean) : [];
     live = !owner ? orders : extra ? extra.orders.map(clean) : orders.filter(o => o.date === dmy(t));
     closed = new Set((extra || r).closed || []); firstLoad = false;
+    if (!menuFetched) { menuFetched = true; api("menu", {active:true}).then(m => { if (m.ok) { menuList = m.items; saveMenu(); if (view === "menu") drawMenu(); } }).catch(() => {}); }
     // login par jo order pehle se Pending hain wo bhi bajenge
     live.forEach(o => { if (o.status === "PENDING" && !seen.has(orderId(o) + o.items)) unseen.add(orderId(o)); });
     seen = new Set(live.map(o => orderId(o) + o.items));
@@ -659,7 +688,7 @@ function itemList(text, price){
 function askReject(o){
   const d = $("ask"), id = orderId(o), was = o.status;
   $("askT").textContent = "Reject Order No. " + o.no + "?";
-  $("askP").textContent = (o.table === "Parcel" ? "Parcel" : "Table " + o.table) + " · " + o.name + " · ₹" + o.total;
+  $("askP").textContent = (/^(Parcel|Delivery)$/.test(o.table) ? o.table : "Table " + o.table) + " · " + o.name + " · ₹" + o.total;
   d.returnValue = "";
   // har baar khaali form: reason chune bina reject nahi hoga
   const picks = [...d.querySelectorAll("input[name=why]")], box = $("whyT"), yes = d.querySelector('button[value="yes"]');
@@ -725,7 +754,7 @@ function card(o){
   if (o.reason) t.append(el("div", "Reason: " + o.reason));
   when.append(t); head.append(when);
   if (group(o) === "PAID") { // bill sirf paisa milne ke baad
-    const pr = el("button", "🖨️ Print"); pr.onclick = e => { e.stopPropagation(); printOne(o); };
+    const pr = el("button", "🖨️ Print"); pr.onclick = e => { e.stopPropagation(); askBill(o); };
     head.append(pr);
   }
   const next = {PENDING:["✓ Accept","status","ACCEPTED"], ACCEPTED:["✓ Complete","status","COMPLETED"], COMPLETED:["₹ Paid","pay","PAID"]}[group(o)];
@@ -742,23 +771,24 @@ function card(o){
 }
 const opened = new Set();
 function staffCard(o, at){
-  const c = el("article", undefined, o.status), top = el("div", undefined, "stop"), grid = el("div", undefined, "sgrid");
-  top.append(el("b", "Order No. " + o.no), el("span", "🕒 " + at + (o.updated ? " (updated)" : "")), el("span", GROUPS[o.status], "pill"));
-  const who = el("div"), mid = el("div"), btns = el("div", undefined, "sbtns");
-  who.append(el("div", o.table === "Parcel" ? "🥡 Parcel" : "🍽️ Table " + o.table), el("div", "👤 " + o.name));
-  if (o.mobile) { const a = el("a", "📞 " + o.mobile); a.href = "tel:" + o.mobile; who.append(a); }
-  mid.append(itemList(o.items));
-  if (o.note) mid.append(el("div", "Note: " + o.note, "note"));
-  if (o.reason) mid.append(el("div", "Reason: " + o.reason, "note"));
-  mid.append(el("div", "₹" + o.total, "sum"));
+  const c = el("article", undefined, "sc " + o.status), head = el("div", undefined, "sc-head"), meta = el("div", undefined, "sc-meta"), who = el("div", undefined, "sc-who"), foot = el("div", undefined, "sc-btns");
+  meta.append(el("b", o.table === "Parcel" ? "Parcel" : "Table " + o.table), el("small", "Order #" + o.no + "  •  " + at + (o.updated ? " (updated)" : "")));
+  head.append(meta, el("span", GROUPS[o.status], "pill"));
+  who.append(el("span", o.name));
+  if (o.mobile) { const a = el("a", "Call " + o.mobile); a.href = "tel:" + o.mobile; who.append(a); }
+  const sum = el("div", undefined, "sc-sum"); sum.append(el("span", "Total"), el("b", "₹" + o.total));
+  c.append(head, who, itemList(o.items));
+  if (o.note) c.append(el("div", "Note: " + o.note, "sc-note"));
+  if (o.reason) c.append(el("div", "Reason: " + o.reason, "sc-note"));
+  c.append(sum);
   BUTTONS.staff[o.status].forEach(([text, value]) => {
-    const b = el("button", value === "REJECTED" ? "✕ Reject" : text === "Accept" || text === "Complete" ? "✓ " + text : text,
-      value === "REJECTED" ? "no" : text === "Accept" || text === "Complete" ? "yes" : "");
+    const kind = value === "REJECTED" ? "no" : value === "PENDING" ? "back" : "yes";
+    const b = el("button", value === "COMPLETED" ? "Mark ready" : text === "Accept" ? "Accept order" : text, kind);
     b.disabled = busy.has(orderId(o));
     b.onclick = () => value === "REJECTED" ? askReject(o) : save(o, "status", value);
-    btns.append(b);
+    foot.append(b);
   });
-  grid.append(who, mid, btns); c.append(top, grid); return c;
+  c.append(foot); return c;
 }
 function drawStaff(){
   const n = k => live.filter(o => o.status === k).length;
@@ -775,18 +805,72 @@ function goStaff(where, k){
 }
 function online(ok){ $("net").textContent = ok ? "● Online" : "● Offline"; $("net").className = ok ? "" : "off"; }
 let tableSel = "";
+function billLines(o){
+  return [SHOP.name, SHOP.address, "WhatsApp: " + SHOP.mobile, "-", "Order No. " + o.no, o.date + " " + o.time,
+    (o.table === "Parcel" ? "Parcel" : "Table " + o.table) + " | " + o.name, "-",
+    ...parseItems(o.items).map(i => i.qty ? [i.name + " x " + i.qty, "₹" + i.amt] : i.name), "-", ["TOTAL", "₹" + o.total],
+    ...(o.note ? ["Note: " + o.note] : []), "-", "Please visit again!"];
+}
+function billPdf(o){
+  const W = 600, c = document.createElement("canvas"), x = c.getContext("2d"), rows = [];
+  x.font = "24px sans-serif";
+  billLines(o).forEach(l => {
+    if (l === "-" || Array.isArray(l)) return rows.push(l);
+    let line = "";
+    String(l).split(" ").forEach(w => { if (line && x.measureText(line + " " + w).width > W - 60) { rows.push(line); line = w; } else line = line ? line + " " + w : w; });
+    rows.push(line);
+  });
+  c.width = W; c.height = rows.length * 38 + 60;
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, c.height); x.fillStyle = "#000"; x.textBaseline = "top";
+  rows.forEach((l, i) => {
+    const y = 30 + i * 38;
+    x.font = (i === 0 || l[0] === "TOTAL" ? "bold " : "") + "24px sans-serif";
+    if (l === "-") { x.fillRect(30, y + 14, W - 60, 2); return; }
+    if (Array.isArray(l)) { x.textAlign = "left"; x.fillText(l[0], 30, y, W - 180); x.textAlign = "right"; x.fillText(l[1], W - 30, y); return; }
+    x.textAlign = "center"; x.fillText(l, W / 2, y, W - 60);
+  });
+  const img = atob(c.toDataURL("image/jpeg", .92).split(",")[1]), w = 226, h = Math.round(226 * c.height / W);
+  const draw = "q " + w + " 0 0 " + h + " 0 0 cm /I Do Q";
+  const objs = ["<</Type/Catalog/Pages 2 0 R>>", "<</Type/Pages/Kids[3 0 R]/Count 1>>",
+    "<</Type/Page/Parent 2 0 R/MediaBox[0 0 " + w + " " + h + "]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>",
+    "<</Type/XObject/Subtype/Image/Width " + W + "/Height " + c.height + "/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length " + img.length + ">>\nstream\n" + img + "\nendstream",
+    "<</Length " + draw.length + ">>\nstream\n" + draw + "\nendstream"];
+  let pdf = "%PDF-1.4\n"; const at = [];
+  objs.forEach((b, i) => { at.push(pdf.length); pdf += (i + 1) + " 0 obj\n" + b + "\nendobj\n"; });
+  const xref = pdf.length;
+  pdf += "xref\n0 6\n0000000000 65535 f \n" + at.map(n => String(n).padStart(10, "0") + " 00000 n \n").join("") + "trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n" + xref + "\n%%EOF";
+  return new File([Uint8Array.from(pdf, ch => ch.charCodeAt(0))], "Bill-" + o.no + ".pdf", {type:"application/pdf"});
+}
+function askBill(o){
+  const d = $("billDlg"), wa = $("bWa");
+  $("bT").textContent = "Bill, Order No. " + o.no;
+  $("bP").textContent = o.mobile ? "Customer: " + o.mobile : "Customer did not give a mobile number.";
+  wa.hidden = !o.mobile;
+  if (o.mobile) wa.href = "https://wa.me/91" + o.mobile + "?text=" + encodeURIComponent(billLines(o).map(l => l === "-" ? "----------------" : Array.isArray(l) ? l.join("  ") : l).join("\n"));
+  $("bPdf").onclick = async () => {
+    const file = billPdf(o);
+    if (navigator.canShare && navigator.canShare({files:[file]})) {
+      try { await navigator.share({files:[file], title:file.name}); } catch(e) {}
+      return;
+    }
+    const link = el("a"); link.href = URL.createObjectURL(file); link.download = file.name; link.click();
+    say("PDF downloaded. Attach it in the customer's WhatsApp chat.");
+  };
+  $("bPrint").onclick = () => { d.close(); printOne(o); };
+  d.showModal();
+}
 function printOne(o){
   const bill = el("div", undefined, "bill"), t = el("table");
   bill.append(el("h2", SHOP.name));
   if (SHOP.address) bill.append(el("p", SHOP.address));
-  if (SHOP.mobile) bill.append(el("p", "Mobile: " + SHOP.mobile));
+  if (SHOP.mobile) bill.append(el("p", "WhatsApp: " + SHOP.mobile));
   bill.append(el("hr"), el("p", "Order No. " + o.no + " | " + o.date + " " + o.time),
     el("p", (o.table === "Parcel" ? "Parcel" : "Table " + o.table) + " | " + o.name));
   t.append(row(["Item","Qty","Rate","Amount"], "th"),
     ...parseItems(o.items).map(i => row([i.name, i.qty || "", i.qty ? i.amt / i.qty : "", i.qty ? i.amt : ""])));
   bill.append(t, el("h3", "Total: ₹" + o.total));
   if (o.note) bill.append(el("p", "Note: " + o.note));
-  bill.append(el("p", "Dhanyavaad! Phir padhariye."));
+  bill.append(el("p", "Please visit again!"));
   $("print").replaceChildren(bill);
   window.print();
 }
@@ -1028,10 +1112,16 @@ async function history_(o){
 }
 // Menu: ek click mein dish khatam / wapas available
 let menuList = [];
+let menuSeq = 0, menuFetched = false;
+function saveMenu(){ try { localStorage.setItem("sdMenu", JSON.stringify(menuList)); } catch(e) {} }
 async function loadMenu(){
-  $("mlist").replaceChildren(el("p", "⏳ Loading…"));
+  const n = ++menuSeq;
+  if (!menuList.length) try { menuList = JSON.parse(localStorage.getItem("sdMenu")) || []; } catch(e) {}
+  if (menuList.length) drawMenu(); else $("mlist").replaceChildren(el("p", "⏳ Loading…"));
   const r = await call("menu");
-  if (r.ok) { menuList = r.items; drawMenu(); } else $("mlist").replaceChildren(el("p", "Menu did not load. Open Menu again."));
+  if (n !== menuSeq) return;
+  if (r.ok) { menuList = r.items; saveMenu(); drawMenu(); }
+  else if (!menuList.length) $("mlist").replaceChildren(el("p", "Menu did not load. Open Menu again."));
 }
 function drawMenu(){
   const q = $("mfind").value.trim().toLowerCase(), groups = new Map();
@@ -1054,10 +1144,11 @@ function drawMenu(){
       b.type = "button";
       b.setAttribute("aria-label", x.off ? "Make " + x.name + " available" : "Mark " + x.name + " not available");
       b.onclick = async () => {
-        b.disabled = true;
-        const r = await call("item", {row:x.row, name:x.name, off:!x.off});
-        if (r.ok) { x.off = !x.off; say(x.name + (x.off ? " marked not available" : " is available again")); drawMenu(); }
-        else b.disabled = false;
+        const off = !x.off;
+        menuSeq++; x.off = off; drawMenu();
+        const r = await call("item", {row:x.row, name:x.name, off});
+        if (r.ok) { saveMenu(); say(x.name + (off ? " marked not available" : " is available again")); }
+        else { x.off = !off; drawMenu(); }
       };
       const right = el("div", undefined, "mright");
       if (x.off) right.append(el("em", "Not available"));
@@ -1237,7 +1328,7 @@ $("form").onsubmit = async e => {
 $("out").onclick = () => { api("logout").catch(() => {}); leave(""); };
 document.querySelectorAll("[data-view]").forEach(b => b.onclick = async () => {
   $("export").open = false; tableSel = ""; open_(b.dataset.view);
-  if (view === "settings") security();
+  if (view === "settings") { security(); delivery(); }
   if (view === "menu") loadMenu();
   if (view === "audit") { $("logTitle").textContent = "Audit Log"; $("log").replaceChildren(); const r = await call("audit"); if (r.ok) logTable(r.log, "Audit Log (last 200)"); }
 });
@@ -1270,6 +1361,20 @@ $("pw").onsubmit = async e => {
   if (target === "owner") leave("Password changed. Log in with the new password."); else say("Staff password changed");
 };
 // Advanced Security: "chalu" tabhi dikhao jab server khud confirm kare
+function deliveryView(){
+  $("dMore").hidden = !$("dOn").checked;
+  $("dI").hidden = !$("dIOn").checked; $("dA").hidden = !$("dAOn").checked;
+}
+async function delivery(data){
+  const r = await call("delivery", data);
+  if (!r.ok) return;
+  const x = r.delivery;
+  $("dOn").checked = !!x.on; $("dIOn").checked = !!x.minItemsOn; $("dAOn").checked = !!x.minAmountOn;
+  $("dI").value = x.minItems || ""; $("dA").value = x.minAmount || ""; deliveryView();
+  if (data) say("Home delivery settings saved");
+}
+["dOn","dIOn","dAOn"].forEach(i => $(i).onchange = deliveryView);
+$("dSave").onclick = () => delivery({set:true, on:$("dOn").checked, minItemsOn:$("dIOn").checked, minItems:$("dI").value.trim(), minAmountOn:$("dAOn").checked, minAmount:$("dA").value.trim()});
 async function security(data){
   const state = $("secState"), sent = token;
   $("secOn").disabled = $("secOff").disabled = true; state.className = ""; state.textContent = "Checking…";
