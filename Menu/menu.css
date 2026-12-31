@@ -175,3 +175,60 @@ nav{padding:10px 0;box-shadow:0 6px 8px -6px #00000022}
 #menu .r>b{background:#ffd60a;border-radius:4px;padding:1px 6px;font-size:.9rem;white-space:nowrap}
 #menu .r>.add{min-width:84px;min-height:38px;background:#fff;border:1.5px solid #dadcdd}
 #menu .r .step{width:92px;height:38px;flex:none}
+/* filter row */
+.flt{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.flt button{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:.78rem;font-weight:600;white-space:nowrap}
+.flt #veg{flex:none}
+.flt .veg{margin:0}
+.flt .veg.nv{position:relative;background:none;border-color:#e23744}
+.flt .veg.nv::after{content:"";position:absolute;inset:2px;background:#e23744;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#nonveg[aria-checked=true] .sw{background:#e23744}
+#nonveg[aria-checked=true] .sw::after{left:14px}
+.flt button[aria-pressed=true]{border-color:#118a50;background:#e6f6ef}
+
+/* ===== Your order: card design ===== */
+#dlg{background:#f4f5f7}
+#dlg>*{flex:none}
+#dlg .dtop h2{font-size:1.6rem;font-weight:800}
+#dlg #close{border:0;background:none;box-shadow:none;font-size:1.5rem;color:#6b7285}
+#dlg .sec{margin:8px 0 0;padding:0 4px;font-size:1rem;font-weight:700;color:#6b7285}
+#dlg .card{display:flex;flex-direction:column;gap:8px;padding:12px;background:#fff;border-radius:18px;box-shadow:0 2px 10px #0000000a}
+#dlg .card input:not([type=radio]){width:100%;min-height:46px;padding:8px 14px;font-size:16px;background:#fff;border:1px solid #e3e5ea;border-radius:12px}
+#dlg .card .who>input{width:0}
+#dlg .otype{gap:8px}
+#dlg .otype span{display:flex;align-items:center;justify-content:center;gap:4px;min-height:46px;padding:6px 2px;font-size:.95rem;font-weight:600;border:1px solid #e3e5ea;white-space:nowrap}
+#dlg .otype input:checked+span{border-color:#128a30;background:#e9f6ec;color:#128a30}
+#dlg #cart{min-height:0}
+#dlg #cart .veg{display:none}
+#dlg #cart .item{grid-template-columns:1fr 104px 56px;padding:10px 0;font-size:1rem;font-weight:700;border-bottom:1px solid #eee}
+#dlg #cart .item .step{box-shadow:none}
+#dlg #cart .item .step button,#dlg #cart .item .step b{color:#128a30}
+#dlg .xrow{justify-content:space-between}
+#dlg .xrow button{flex:none;min-height:40px;padding:0;border:0;background:none;box-shadow:none;color:#128a30;font-size:1rem;font-weight:700}
+#dlg .card>.froll,#dlg #packline{display:none}
+#dlg .bl{display:flex;justify-content:space-between;font-size:1rem;color:#6b7285}
+#dlg .bl.tot{padding-top:10px;border-top:1px dashed #ccc;font-size:1.2rem;font-weight:800;color:#1f2430}
+#dlg #track:empty{display:none}
+#dlg>small{text-align:center;color:#6b7285}
+#dlg #paybar{background:#f4f5f7;border-top:0}
+#dlg #pm{appearance:none;font-size:.9rem;color:#1f2430}
+#dlg #payinfo:not([hidden])+#send{flex:0 0 62%}
+#dlg #send{min-height:56px;background-color:#128a30;font-weight:800}
+/* ===== logo info page ===== */
+.slogo{cursor:pointer}
+.links:empty{display:none}
+#favbtn{flex:none;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:.78rem;font-weight:600;white-space:nowrap}
+#info{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;background:#f4f5f7;padding:16px}
+#info>*{align-self:center;width:100%;max-width:520px}
+#infoBack{border:0;background:none;text-align:left;padding:4px 0;font-size:1.1rem;font-weight:700;color:var(--ink)}
+#info .icard{background:#fff;border-radius:20px;box-shadow:0 4px 16px #0000000f;padding:4px 16px}
+#info .ihead{text-align:center;padding:20px 12px}
+#info .ihead img{width:130px;height:130px;object-fit:contain;border-radius:50%}
+#info .ihead h2{display:block;margin:10px 0 4px;font-size:1.25rem;color:var(--ink)}
+#info .ihead p{margin:0;color:var(--mute)}
+#info h3{margin:12px 0 0;font-size:1rem;color:var(--mute)}
+#info a{display:block;position:relative;padding:14px 24px 14px 0;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+#info a+a{border-top:1px solid #eee}
+#info a b,#info a span{display:block}
+#info a span{font-size:.9rem;color:var(--mute)}
+#info a::after{content:"›";position:absolute;right:0;top:14px;font-size:1.3rem;font-weight:700}
