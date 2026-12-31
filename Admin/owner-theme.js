@@ -5,7 +5,7 @@ const pref = (k, d) => { try { return localStorage.getItem(k) || d; } catch(e) {
 const keep = (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} };
 const paint = (who, color) => document.documentElement.style.setProperty("--" + who, color);
 const saved = typeof CFG === "object" ? CFG : {};
-paint("own", saved.ownerColor || "#5c0a10"); paint("staff", saved.staffColor || "#b90000");
+paint("own", "#115e59"); paint("staff", saved.staffColor || "#b90000");
 const css = `
 #login{background:linear-gradient(180deg,#0000 0,#0000 100%),${M};align-content:end;padding:0}
 #form{max-width:460px;width:100%;margin:110px 0 0;border:0;border-radius:36px 36px 0 0;background:#fffaf5;padding-bottom:40px}
@@ -50,11 +50,26 @@ body.own{background:#f7f3f1}
 .own #v-tables #tables .cell>button:first-child,.own #v-tables #tables .cell>button:first-child small,.own #v-tables #tables .cell>button:first-child small:last-child{color:#fff}
 .own #v-tables #tables .freeBtn{background:#fff}
 #tview{width:100%;margin:8px 0;font-weight:700;justify-content:center}
-.own #v-tables #tables.list{display:flex;flex-direction:column;gap:8px}
-.own #v-tables #tables.list .cell{display:flex;align-items:center;gap:8px;width:100%;min-height:0;aspect-ratio:auto;box-sizing:border-box}
-.own #v-tables #tables.list .cell>button:first-child{flex:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;text-align:left}
-.own #v-tables #tables.list .cell .freeBtn{flex:none;width:auto;margin:0}
+.own #v-tables #tables.list{display:flex;flex-direction:column;gap:0;background:#fff;border-radius:16px;box-shadow:0 2px 10px #00000012;overflow:hidden}
+.own #v-tables #tables.list .cell{display:flex;align-items:center;gap:6px;width:100%;height:auto;min-height:52px;aspect-ratio:auto;box-sizing:border-box;margin:0;padding:4px 10px;background:#fff;border:0;border-bottom:1px solid #f0eaea;border-left:5px solid #178a3a;border-radius:0;box-shadow:none}
+.own #v-tables #tables.list .cell:last-child{border-bottom:0}
+.own #v-tables #tables.list .cell.busy{background:#fff;border-left-color:#d92d20}
+.own #v-tables #tables.list .cell.shut{background:#fdecec;border-left-color:#8a8f99}
+.own #v-tables #tables.list .cell>button:first-child{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left;background:none;border:0;box-shadow:none;padding:0;color:#1f1f1f;font-size:14px;font-weight:700;line-height:1.3}
+.own #v-tables #tables.list .cell>button:first-child small,.own #v-tables #tables.list .cell>button:first-child small:last-child{color:#6b5f60;font-size:11px}
+.own #v-tables #tables.list .cell>button:not(:first-child){position:static;flex:none;width:auto;min-height:0;margin:0;padding:6px 12px;border-radius:8px;font-size:12px}
+.own #v-tables #tables.list .cell .freeBtn{background:${M};color:#fff;border:0;min-width:64px}
+.own #v-tables #tables.list .cell.free .freeBtn{background:#128a32}
+.own #v-tables #tables.list .cell.shut .freeBtn{background:#8a8f99}
+.own #v-tables #tables.list .cell.picked{background:#eff6ff;box-shadow:inset 0 0 0 2px #175cd3}
+.own #v-tables #tables.list .cell[hidden]{display:none}
 #v-home,#v-more{padding-bottom:20px}
+#v-home .hello{display:block;width:100%;text-align:left;border:0}
+#v-home .hello b{font-size:30px}#v-home .hello span,#v-home .hello small{display:block}
+#v-home .hgrid button{align-items:flex-start;padding:10px 12px;border-radius:0;background:#fff}
+#v-home .hbars i{background:#9fd0c9}#v-home .hbars div:last-child i{background:${M}}
+.hitem{margin-top:10px}.hitem>div:first-child{display:flex;justify-content:space-between;gap:8px}
+.hitem>div:last-child{height:6px;background:#eee;border-radius:3px}.hitem i{display:block;height:6px;background:${M};border-radius:3px}
 .hello{background:${M};color:#fff;border-radius:18px;padding:16px}.hello b{display:block;font-size:19px}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .hgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:16px;padding:14px 4px;box-shadow:0 2px 10px #00000012}
@@ -103,17 +118,19 @@ async function loadWeek(){
 function drawHome(){
   if (!role) return;
   if (home.contains(document.activeElement) && document.activeElement.tagName === "SELECT") return;
-  const hello = el("div", undefined, "hello");
-  hello.append(el("span", "Welcome back!"), el("b", "Owner"), el("small", $("net").textContent + " · Today"));
-  const grid = el("div", undefined, "hgrid"), count = s => live.filter(o => o.status === s).length;
-  [["Total orders", live.filter(o => o.status !== "REJECTED").length, "🛒", "#d92d20", ""],
-   ["Total sales", money(live.filter(sold)), "₹", "#178a3a", ""],
-   ["Pending", count("PENDING"), "🕒", "#f79009", "PENDING"],
-   ["Completed", count("COMPLETED"), "✓", "#067647", "COMPLETED"]].forEach(([text, value, icon, color, t]) => {
-    const b = el("button"), i = el("i", icon);
-    i.style.background = color;
-    b.append(i, el("span", text), el("strong", value));
-    b.onclick = () => { if (t) tab = t; go("orders"); };
+  const soldNow = live.filter(sold), count = s => live.filter(o => o.status === s).length;
+  const orders = live.filter(o => o.status !== "REJECTED").length;
+  const avg = soldNow.length ? Math.round(total(soldNow) / soldNow.length) : 0;
+  const open = t => { if (t) tab = t; go("orders"); };
+  const hello = el("button", undefined, "hello");
+  hello.type = "button"; hello.onclick = () => open("");
+  hello.append(el("span", "Aaj ki sales · " + $("net").textContent), el("b", money(soldNow)), el("small", orders + " orders · Average ₹" + avg));
+  const grid = el("div", undefined, "hgrid");
+  [["Pending", "PENDING", "#f79009"], ["Completed", "COMPLETED", "#178a3a"]].forEach(([text, status, color]) => {
+    const b = el("button");
+    b.type = "button"; b.style.borderLeft = "4px solid " + color;
+    b.append(el("span", text), el("strong", count(status)));
+    b.onclick = () => open(status);
     grid.append(b);
   });
   // pichhle 7 din: aaj ka hissa live orders se
@@ -127,23 +144,25 @@ function drawHome(){
     col.append(el("span", v ? "₹" + v : ""), bar, el("span", new Date(d).toLocaleDateString("en-IN", {weekday:"short", timeZone:"UTC"})));
     bars.append(col);
   });
-  chart.append(el("h3", "Sales overview (7 days)"), bars);
+  chart.append(el("h3", "7 din ki sales"), bars);
   const items = new Map();
   all.forEach(o => parseItems(o.items).forEach(i => { if (i.qty && i.name !== "Packaging charge") items.set(i.name, (items.get(i.name) || 0) + i.qty); }));
-  const sum = [...items.values()].reduce((a, b) => a + b, 0), best = el("div", undefined, "hcard");
+  const best = el("div", undefined, "hcard");
   const head = el("div", undefined, "htop-head"), many = el("select"), limit = pref("sdTopN", "3");
   many.setAttribute("aria-label", "Kitne items dikhane hain");
   ["3","5","10","15","20","All"].forEach(n => { const o = el("option", n === "All" ? "All" : "Top " + n); o.value = n; many.append(o); });
   many.value = limit;
   many.onchange = () => { keep("sdTopN", many.value); many.blur(); drawHome(); };
-  head.append(el("h3", "Top selling items"), many);
+  head.append(el("h3", "Top selling"), many);
   best.append(head);
-  [...items].sort((a, b) => b[1] - a[1]).slice(0, limit === "All" ? Infinity : Number(limit)).forEach(([name, qty]) => {
-    const line = el("div", undefined, "htop");
-    line.append(photo(categoryOf(name)), el("span", name), el("b", Math.round(qty / sum * 100) + "%"));
-    best.append(line);
+  const ranked = [...items].sort((a, b) => b[1] - a[1]);
+  ranked.slice(0, limit === "All" ? Infinity : Number(limit)).forEach(([name, qty], n) => {
+    const line = el("div", undefined, "hitem"), top = el("div"), track = el("div"), fill = el("i");
+    top.append(el("span", (n + 1) + ". " + name), el("small", qty + " bike"));
+    fill.style.width = Math.round(qty / ranked[0][1] * 100) + "%";
+    track.append(fill); line.append(top, track); best.append(line);
   });
-  if (!sum) best.append(el("p", "No sales yet."));
+  if (!ranked.length) best.append(el("p", "No sales yet."));
   home.replaceChildren(hello, grid, chart, best);
 }
 
@@ -214,9 +233,22 @@ const setTableView = v => {
   tview.textContent = v === "list" ? "▦ Grid view" : "☰ List view";
   keep("sdTableView", v);
 };
-tview.onclick = () => setTableView($("tables").classList.contains("list") ? "grid" : "list");
+tview.onclick = () => { setTableView($("tables").classList.contains("list") ? "grid" : "list"); show(); };
 $("tables").before(tview);
 setTableView(pref("sdTableView", "grid"));
+// List view: button par halat (Open / Close), dabane par wahi Turn off / Turn on chalta hai
+const baseTables = drawTables;
+drawTables = () => {
+  baseTables();
+  if (role !== "owner" || !$("tables").classList.contains("list")) return;
+  [...$("tables").children].forEach((cell, i) => {
+    const [info, act] = cell.children;
+    if (cell.classList.contains("busy")) { act.textContent = "Free"; return; }
+    const shut = cell.classList.contains("shut");
+    act.textContent = info.querySelector("small").textContent = shut ? "Close" : "Open";
+    act.setAttribute("aria-label", "Table " + (i + 1) + (shut ? " chalu karein" : " band karein"));
+  });
+};
 const baseStyle = el("style", "#mview,#tview{display:none}.own #mview,.own #tview{display:block}");
 document.head.append(baseStyle);
 
