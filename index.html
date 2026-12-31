@@ -5,12 +5,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap">
 <link rel="stylesheet" href="Menu/menu.css">
 </head><body>
-<header><h1><img class="logo" src="Images/logo.webp" alt="Shri Sharma Dairy &amp; Fast Food" width="220" height="220"></h1><p>📍 Sandiya Road, Pipariya</p><p id="hours" hidden></p>
-<p><a href="tel:+918989900857">📞 Call</a><a href="https://www.google.com/maps/search/?api=1&query=Sharma+Dairy+Sandiya+Road+Pipariya" target="_blank" rel="noopener">🗺️ Map</a><a href="#" id="trkOpen">📦 Track order</a>
-</p>
-<div class="slides" id="slides" aria-hidden="true"></div></header>
+<div class="slides" id="slides" aria-hidden="true" hidden></div><p id="hours" hidden></p>
 <div class="wrap">
-<nav><input id="q" type="search" placeholder="Search dosa, पनीर, noodles…" aria-label="Search menu"><div class="chips" id="chips"></div></nav>
+<nav>
+<div class="sbar"><div class="sbox"><input id="q" type="search" placeholder="Search in Sharma Dairy" aria-label="Search menu"><button type="button" id="mic" aria-label="Voice search" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button></div><img class="slogo" src="Images/logo.webp" alt="Shri Sharma Dairy"></div>
+<div class="links"><button type="button" id="veg" role="switch" aria-checked="false" aria-label="Veg only"><i class="veg"></i><span class="sw"></span></button><a href="tel:+918989900857">📞 Call</a><a href="https://www.google.com/maps/search/?api=1&query=Sharma+Dairy+Sandiya+Road+Pipariya" target="_blank" rel="noopener">📍 Location</a><a href="#" id="trkOpen">Track order</a></div>
+<div class="chips" id="chips" hidden></div></nav>
 <div class="promo"><div><b>⭐ Try our special</b><br>Sharma's Spl. Dosa, ₹80</div><button type="button" class="add" id="special">Add +</button></div>
 <div id="toast" role="status"></div>
 <main id="menu"></main><p style="text-align:center">🙏 Please visit again 🙏</p></div>
