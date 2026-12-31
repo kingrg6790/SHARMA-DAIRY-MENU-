@@ -24,17 +24,22 @@ for(const[c,list]of Object.entries(DATA)){
 if(!q&&cat!=="All"&&cat!==c)continue;
 const found=rows(list).filter(r=>norm(r[0]+" "+r[1]+" "+c).includes(q));
 if(!found.length)continue;
-if(c){const t=el("h2",c);t.prepend(pic(c));out.push(t)}
+if($("veg").getAttribute("aria-checked")==="true")for(let i=found.length;i--;)if(/chicken|mutton|fish|\begg\b|anda/i.test(found[i][0]))found.splice(i,1);
+if(!found.length)continue;
+if(c)out.push(el("h2",c));
 for(const[n,h,f,half]of found){
-const row=el("div","",n.startsWith("Sharma")?"item sp":"item"),name=el("div",n),btns=el("div","","btns");
+const row=el("div","",n.startsWith("Sharma")?"item sp":"item"),name=el("div",n,"nm"),btns=el("div","","btns");
 name.append(el("small",h));
+const src=IMG["d:"+n]||PICS[c],ph=el(src?"img":"span",src?"":EMOJI[c]||"🍽️","ph");
+if(src){ph.src=src;ph.alt="";ph.loading="lazy"}
 if(isOff(n))btns.append(el("small","Currently not available"));
 else for(const[size,p]of half?[["Full",f],["Half",half]]:[["",f]]){
-const k=size?`${n} (${size})`:n;
-if(cart.has(k)){const w=el("div","","step");if(size)w.append(el("small",size));w.append(step(k));btns.append(w)}
-else btns.append(btn(`${size} ₹${p} +`.trim(),()=>change(k,1),"add"))}
-if(IMG["d:"+n]){const i=el("img");i.src=IMG["d:"+n];i.alt="";i.style.cssText="display:block;width:72px;height:72px;object-fit:cover;border-radius:10px;margin-bottom:4px";name.prepend(i)}
-row.append(name,btns);out.push(row)}}
+const k=size?`${n} (${size})`:n,r=el("div","","r");
+r.append(el("b",`${size} ₹${p}`.trim()));
+if(cart.has(k))r.append(step(k));
+else{const a=btn("ADD",()=>change(k,1),"add");a.setAttribute("aria-label",`Add ${k}`);r.append(a)}
+btns.append(r)}
+row.append(ph,name,btns);out.push(row)}}
 if(!out.length)out.push(el("p","No dish found. Try another word."));
 $("menu").replaceChildren(...out)}
 function draw(){
@@ -293,7 +298,7 @@ let at=0;shots[0].className="on";
 if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(()=>{shots[at].className="";at=(at+1)%shots.length;shots[at].className="on"},2500);
 
 // quantity number ka vertical flip
-const qtys=()=>[...document.querySelectorAll(".item .step b")].map(b=>{const i=b.closest(".item");return[!!i.closest("#cart")+"|"+i.firstElementChild.textContent+"|"+[...i.querySelectorAll(".step b")].indexOf(b),b]});
+const qtys=()=>[...document.querySelectorAll(".item .step b")].map(b=>{const i=b.closest(".item");return[!!i.closest("#cart")+"|"+i.querySelector(".nm,.vinfo").textContent+"|"+[...i.querySelectorAll(".step b")].indexOf(b),b]});
 document.addEventListener("click",e=>{
 if(!e.target.closest(".step,.add"))return;
 const old=new Map(qtys().map(([k,b])=>[k,b.textContent]));
@@ -352,7 +357,7 @@ $("new").addEventListener("click",fill);
 fill();
 
 // Bestseller tag
-const tag=()=>$("menu").querySelectorAll(".item>div:first-child").forEach(d=>{
+const tag=()=>$("menu").querySelectorAll(".item>.nm").forEach(d=>{
 if(!d.querySelector(".best")&&BEST.includes(d.firstChild.textContent))d.prepend(el("small","⭐ Bestseller","best"))});
 new MutationObserver(tag).observe($("menu"),{childList:true});
 
@@ -373,4 +378,19 @@ a.href=upiLink(t.no,t.total);
 $("track").children[i].append(a);$("trkList").children[i].append(a.cloneNode(true))})};
 
 tag();showTrack();
+})();
+
+// ---- Veg switch aur voice search ----
+$("veg").onclick=()=>{$("veg").setAttribute("aria-checked",$("veg").getAttribute("aria-checked")!=="true");render()};
+(()=>{
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR)return;
+const mic=$("mic");let rec=null;mic.hidden=false;
+mic.onclick=()=>{
+if(rec){rec.stop();return}
+rec=new SR();rec.lang="en-IN";
+rec.onresult=e=>{$("q").value=e.results[0][0].transcript.replace(/[.?!।]+$/,"");$("q").dispatchEvent(new Event("input"))};
+rec.onerror=e=>{if(e.error==="not-allowed"){$("toast").textContent="Mic ki permission allow karein";$("toast").className="show";setTimeout(()=>$("toast").className="",2000)}};
+rec.onend=()=>{rec=null;mic.classList.remove("on")};
+mic.classList.add("on");rec.start()};
 })();
