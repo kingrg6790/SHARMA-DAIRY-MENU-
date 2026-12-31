@@ -18,16 +18,23 @@ if(d>0&&!$("dlg").open){$("toast").textContent=`✓ ${k} added`;$("toast").class
 function step(k){const s=el("div","","step");s.append(btn("−",()=>change(k,-1),"add"),el("b",String(cart.get(k))),btn("+",()=>change(k,1),"add"));return s}
 function pic(c){const i=el("i",PICS[c]?"":EMOJI[c]||"🍽️");if(PICS[c])i.style.backgroundImage=`url("${PICS[c]}")`;i.setAttribute("aria-hidden","true");return i}
 function chips(){const x=$("chips").scrollLeft;$("chips").replaceChildren(...["All",...Object.keys(DATA).filter(Boolean)].map(c=>{const b=btn(c,()=>{cat=c;$("q").value="";chips();render()},c===cat?"on":"");b.prepend(pic(c));return b}));$("chips").scrollLeft=x}
+const BEST=["Sharma's Spl. Dosa","Masala Dosa"];
+const isOn=id=>$(id).getAttribute("aria-checked")==="true"||$(id).getAttribute("aria-pressed")==="true";
 function render(){
-const norm=t=>t.toLowerCase().replace(/sch/g,"sh"),q=norm($("q").value.trim()),out=[];
+const norm=t=>t.toLowerCase().replace(/sch/g,"sh"),q=norm($("q").value.trim()),out=[],found=[];
 for(const[c,list]of Object.entries(DATA)){
 if(!q&&cat!=="All"&&cat!==c)continue;
-const found=rows(list).filter(r=>norm(r[0]+" "+r[1]+" "+c).includes(q));
-if(!found.length)continue;
-if($("veg").getAttribute("aria-checked")==="true")for(let i=found.length;i--;)if(/chicken|mutton|fish|\begg\b|anda/i.test(found[i][0]))found.splice(i,1);
-if(!found.length)continue;
-if(c)out.push(el("h2",c));
-for(const[n,h,f,half]of found){
+for(const r of rows(list)){
+const nv=/chicken|mutton|fish|\begg\b|anda/i.test(r[0]);
+if(!norm(r[0]+" "+r[1]+" "+c).includes(q))continue;
+if(isOn("veg")&&nv||isOn("nonveg")&&!nv||isOn("best")&&!BEST.includes(r[0]))continue;
+found.push([c,r])}}
+const dir=isOn("lo")?1:isOn("hi")?-1:0;
+if(dir)found.sort((a,b)=>dir*(a[1][2]-b[1][2]));
+let last="";
+for(const[c,[n,h,f,half]]of found){
+if(!dir&&c&&c!==last)out.push(el("h2",c));
+last=c;
 const row=el("div","",n.startsWith("Sharma")?"item sp":"item"),name=el("div",n,"nm"),btns=el("div","","btns");
 name.append(el("small",h));
 const src=IMG["d:"+n]||PICS[c],ph=el(src?"img":"span",src?"":EMOJI[c]||"🍽️","ph");
@@ -39,8 +46,8 @@ r.append(el("b",`${size} ₹${p}`.trim()));
 if(cart.has(k))r.append(step(k));
 else{const a=btn("ADD",()=>change(k,1),"add");a.setAttribute("aria-label",`Add ${k}`);r.append(a)}
 btns.append(r)}
-row.append(ph,name,btns);out.push(row)}}
-if(!out.length)out.push(el("p","No dish found. Try another word."));
+row.append(ph,name,btns);out.push(row)}
+if(!out.length)out.push(el("p",isOn("nonveg")?"Non-veg dish available nahi hai.":"No dish found. Try another word."));
 $("menu").replaceChildren(...out)}
 function draw(){
 const count=[...cart.values()].reduce((s,q)=>s+q,0);
@@ -71,7 +78,7 @@ const p=curPay(),upi=!!(p&&p.upi);
 $("payinfo").hidden=!p;
 $("pms").textContent=p?p.info:"";
 let line=$("packline");if(!line){line=el("p");line.id="packline";$("cart").after(line)}
-line.hidden=!packCharge();line.textContent=`Packaging charge: ₹${packCharge()}`;
+line.hidden=true;$("bsub").textContent=`₹${total()}`;$("bpack").hidden=!packCharge();$("bpv").textContent=`₹${packCharge()}`;$("btot").textContent=`₹${total()+packCharge()}`;
 if(!$("send").disabled)$("send").textContent=(sentNo?`Update order ${sentNo}`:!dine&&upi?"Pay":"Place order")+` · ₹${total()+packCharge()}`}
 async function saveOrder(order){
 if(order.table==="Delivery"&&CFG.rangeKm){const p=await new Promise(r=>navigator.geolocation?navigator.geolocation.getCurrentPosition(x=>r(x.coords),()=>r(null),{enableHighAccuracy:true,timeout:10000}):r(null));if(p)order={...order,lat:p.latitude,lng:p.longitude}}
@@ -185,7 +192,7 @@ const pay=el("a",`Pay ₹${amount} by UPI`,"wa");pay.href=upiLink(no,amount);
 const canUpi=PAYS.some(p=>p.upi&&p[where==="Home delivery"?"del":where==="Parcel"?"par":"dine"]);
 const scan=el("div");scan.style.textAlign="center";
 if(UPI_ID){const i=el("img");i.alt="UPI QR";i.style.cssText="max-width:240px;width:100%";scan.append(el("p",`Scan karke ₹${amount} pay karein`),i);const draw=()=>{const q=qrcode(0,"M");q.addData(upiLink(no,amount));q.make();i.src=q.createDataURL(6,24)};if(window.qrcode)draw();else{const s=el("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";s.onload=draw;document.head.append(s)}}
-d.replaceChildren(top,info,pay,scan,card(row("❓","Need help with your order?","",...help)),card(row("🙏","Do you like our services?","Google par humein review dein.",link("Google par review karein ▸",GOOGLE_REVIEW_URL))));
+d.replaceChildren(top,info,pay,scan,card(row("🙏","Do you like our services?","Google par humein review dein.",link("Google par review karein ▸",GOOGLE_REVIEW_URL))));
 const TITLES={PENDING:"Waiting for restaurant",ACCEPTED:"Preparing the order",COMPLETED:"Your order is ready!",REJECTED:"Order rejected"};
 const update=()=>{const t=tracked.find(o=>o.key===key),st=t?t.status:"CLOSED";
 title.textContent=TITLES[st]||"Order closed";
@@ -337,7 +344,6 @@ useImages();chips();render()}).catch(()=>{});
 // ---- Extra features ----
 (()=>{
 const WAIT_MIN=15;    // order accept hone ke baad andazan minute
-const BEST=["Sharma's Spl. Dosa","Masala Dosa"]; // bestseller items
 
 // Header chhota + bestseller style
 document.head.append(el("style",".logo{width:130px}.slides{height:140px;max-width:300px}header{padding:12px}.item .best{color:#c1121f;font-weight:700}"));
@@ -381,7 +387,7 @@ tag();showTrack();
 })();
 
 // ---- Veg switch aur voice search ----
-$("veg").onclick=()=>{$("veg").setAttribute("aria-checked",$("veg").getAttribute("aria-checked")!=="true");render()};
+for(const[id,other]of[["veg","nonveg"],["nonveg","veg"],["best"],["lo","hi"],["hi","lo"]])$(id).onclick=()=>{const b=$(id),a=b.hasAttribute("aria-checked")?"aria-checked":"aria-pressed",v=b.getAttribute(a)!=="true";b.setAttribute(a,v);if(v&&other)$(other).setAttribute(a,"false");render()};
 (()=>{
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR)return;
