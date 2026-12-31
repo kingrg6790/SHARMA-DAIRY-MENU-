@@ -49,6 +49,11 @@ body.own{background:#f7f3f1}
 .own #v-tables #tables .cell.busy{background:#d92d20}.own #v-tables #tables .cell.shut{background:#8a8f99}
 .own #v-tables #tables .cell>button:first-child,.own #v-tables #tables .cell>button:first-child small,.own #v-tables #tables .cell>button:first-child small:last-child{color:#fff}
 .own #v-tables #tables .freeBtn{background:#fff}
+#tview{width:100%;margin:8px 0;font-weight:700;justify-content:center}
+.own #v-tables #tables.list{display:flex;flex-direction:column;gap:8px}
+.own #v-tables #tables.list .cell{display:flex;align-items:center;gap:8px;width:100%;min-height:0;aspect-ratio:auto;box-sizing:border-box}
+.own #v-tables #tables.list .cell>button:first-child{flex:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 12px;text-align:left}
+.own #v-tables #tables.list .cell .freeBtn{flex:none;width:auto;margin:0}
 #v-home,#v-more{padding-bottom:20px}
 .hello{background:${M};color:#fff;border-radius:18px;padding:16px}.hello b{display:block;font-size:19px}
 .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
@@ -154,7 +159,6 @@ const links = el("div", undefined, "mlinks");
   links.append(b);
 });
 more.append(links);
-});
 
 function go(v){
   if (v === "home" || v === "more") { tableSel = ""; open_(v); }
@@ -202,7 +206,18 @@ const setMenuView = v => {
 mview.onclick = () => setMenuView($("mlist").classList.contains("grid") ? "list" : "grid");
 $("mcount").before(mview);
 setMenuView(pref("sdMenuView", "grid"));
-const baseStyle = el("style", "#mview{display:none}.own #mview{display:block}");
+// Tables: grid (pehle jaisa) ya list
+const tview = el("button");
+tview.type = "button"; tview.id = "tview";
+const setTableView = v => {
+  $("tables").classList.toggle("list", v === "list");
+  tview.textContent = v === "list" ? "▦ Grid view" : "☰ List view";
+  keep("sdTableView", v);
+};
+tview.onclick = () => setTableView($("tables").classList.contains("list") ? "grid" : "list");
+$("tables").before(tview);
+setTableView(pref("sdTableView", "grid"));
+const baseStyle = el("style", "#mview,#tview{display:none}.own #mview,.own #tview{display:block}");
 document.head.append(baseStyle);
 
 // Panel ka colour: sirf Owner badalta hai, dono panel ke liye. Sirf gehre colour, taaki safed text padha ja sake.
