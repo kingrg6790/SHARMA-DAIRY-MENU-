@@ -75,7 +75,12 @@ document.querySelectorAll("[data-view]").forEach(b => b.onclick = async () => {
   $("export").open = false; tableSel = ""; open_(b.dataset.view);
   if (view === "settings") { security(); delivery(); }
   if (view === "menu") loadMenu();
-  if (view === "audit") { $("logTitle").textContent = "Audit Log"; $("log").replaceChildren(); const r = await call("audit"); if (r.ok) logTable(r.log, "Audit Log (last 200)"); }
+    if (view === "audit") {
+    let pick = $("auditDate");
+    if (!pick) { pick = el("input"); pick.type = "date"; pick.id = "auditDate"; pick.value = new Date().toLocaleDateString("en-CA"); $("logTitle").after(pick); }
+    const load = async () => { const day = dmy(pick.value); $("log").replaceChildren(); const r = await call("audit", {date: day}); if (r.ok) logTable(r.log, "Audit Log: " + day); };
+    pick.onchange = load; load();
+  } { $("logTitle").textContent = "Audit Log"; $("log").replaceChildren(); const r = await call("audit"); if (r.ok) logTable(r.log, "Audit Log (last 200)"); }
 });
 $("export").querySelector("div").addEventListener("click", () => { $("export").open = false; });
 // 24 characters: capital, small, number aur special sab zaroor (milte-julte 0/O, 1/l/I nahi)
