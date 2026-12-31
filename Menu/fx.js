@@ -59,8 +59,7 @@ const x=btn("✕",()=>{fav=fav.filter(f=>f!==n);try{localStorage.setItem("sdFav"
 menu.querySelectorAll(".item").forEach(i=>{if(nameOf(i)===n)i.querySelector(".fheart").setAttribute("aria-pressed","false")});favList()});x.setAttribute("aria-label","Remove "+n);
 r.append(el("div",n),acts,x);rowsF.push(r)}
 fdlg.replaceChildren(el("h2","❤️ Favourites"),...(rowsF.length?rowsF:[el("p","Abhi koi favourite nahi hai. Dish par ❤️ dabayein.")]),btn("Close",()=>fdlg.close(),"add"))}
-const fbtn=btn("❤️ Favourites",()=>{favList();fdlg.showModal()});fbtn.style.cssText="border:0;background:none;font:inherit;color:inherit;cursor:pointer";$("trkOpen").before(fbtn);
-
+const fbtn=btn("❤️ Favourites",()=>{favList();fdlg.showModal()});fbtn.id="favbtn";(document.querySelector(".flt")||document.querySelector(".links")).append(fbtn);
 // 4. shared element, 5. tilt, 6. haptic detents
 const view=el("dialog");view.id="fview";document.body.append(view);let moving=false,from;
 function fly(a,b,done){const x=a.getBoundingClientRect(),y=b.getBoundingClientRect(),c=a.cloneNode();c.removeAttribute("id");c.style.cssText=`position:fixed;margin:0;left:${x.left}px;top:${x.top}px;width:${x.width}px;height:${x.height}px;object-fit:cover;border-radius:22px;transform-origin:0 0;z-index:9`;
