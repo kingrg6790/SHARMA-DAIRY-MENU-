@@ -30,6 +30,7 @@ body.own{background:#f7f3f1}
 .own #mlist.grid .mright{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:auto}.own #mlist.grid .mright em{width:100%}
 .own #mlist:not(.grid) .mrow img{display:none}
 #mview{width:100%;margin-top:8px;font-weight:700}
+.own.nothome header{display:none}
 .staff header,.staff #bar{background:var(--staff)}.staff .tabs button.red{background:var(--staff);border-color:var(--staff)}
 .tcolors{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.own #v-more .tcolors button,.tcolors button{display:block;width:40px;height:40px;padding:0;border-radius:50%;border:2px solid #ddd}
 .tcolors button.sel{outline:3px solid #111;outline-offset:2px}
@@ -58,7 +59,18 @@ body.own{background:#f7f3f1}
 .hbars i{display:block;background:#1570ef;border-radius:5px 5px 0 0;margin:2px 3px}
 .htop{display:flex;align-items:center;gap:10px;padding:6px 0}.htop img{width:46px;height:46px;border-radius:10px;object-fit:cover}
 .htop span{flex:1;font-weight:700}.htop b{background:#ffc94d;border-radius:8px;padding:3px 8px;font-size:12px}
-.own #v-more button{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;border-bottom:1px solid #f0eaea;border-radius:0;padding:15px 14px;background:#fff}
+.mlinks,.msec{background:#fff;border-radius:16px;box-shadow:0 2px 10px #00000012;margin-top:10px;overflow:hidden}
+.own #v-more .mlinks button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid #f0eaea;border-radius:0;padding:15px 16px;background:#fff;font-size:15px}
+.own #v-more .mlinks button:last-child{border-bottom:0}
+.msec summary{display:flex;justify-content:space-between;align-items:center;padding:16px;font-size:15px;font-weight:700;cursor:pointer;list-style:none}
+.msec summary::-webkit-details-marker{display:none}
+.msec summary::after{content:"›";font-size:20px;color:#998}.msec[open] summary::after{transform:rotate(90deg)}
+.mbody{padding:4px 16px 16px;border-top:1px solid #f0eaea}
+.mbody input:not([type=checkbox]),.mbody select{border:1px solid #ddd;border-radius:10px;background:#fff;font-size:15px;margin-top:4px}
+.mbody label:has(input[type=checkbox]){display:flex!important;justify-content:space-between;align-items:center;gap:12px}
+.mbody input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:${M}}
+.own .mbody>button{border:0;border-radius:10px;padding:12px;background:${M};color:#fff;font-weight:700}
+.own .mbody>button.alt{background:#fbeeee;color:${M}}
 `;
 document.head.append(el("style", css));
 
@@ -132,13 +144,16 @@ function drawHome(){
 
 // More: wahi options jo is panel mein maujood hain
 const old = v => document.querySelector('#nav [data-view="' + v + '"]') || document.querySelector('[data-view="' + v + '"]');
+const links = el("div", undefined, "mlinks");
 [["📣 Marketing", "marketing"], ["🔳 QR standee", "qr"], ["📋 Audit log", "audit"], ["🖨️ PDF / Print", "prn"], ["📗 Excel", "csv"], ["⚙️ Settings & backup", "settings"], ["🚪 Logout", "out"]].forEach(([text, v]) => {
   const direct = ["out", "prn", "csv"].includes(v);
   if (!direct && !old(v)) return;
   const b = el("button");
   b.append(el("span", text), el("span", "›"));
   b.onclick = () => direct ? $(v).click() : old(v).click();
-  more.append(b);
+  links.append(b);
+});
+more.append(links);
 });
 
 function go(v){
@@ -161,6 +176,7 @@ open_ = v => {
   if (role !== "owner") return;
   if (v === "home" || v === "more") $("tools").hidden = true;
   if (v === "home" || v === "more") $("totals").hidden = true;
+    document.body.classList.toggle("nothome", v !== "home");
   const tabName = ["marketing","qr","audit","settings"].includes(v) ? "more" : v;
   document.querySelectorAll("#nav [data-go]").forEach(b => b.className = b.dataset.go === tabName ? "on" : "");
   if (v === "home") { drawHome(); loadWeek(); }
@@ -306,8 +322,8 @@ if (typeof qrDraw === "function") {
 // Dukaan settings: staff panel, time, number
 const shop = el("div", undefined, "box"), inp = {};
 shop.append(el("h3", "🏪 Business settings"));
-[["phone","Call number","tel"], ["whatsapp","WhatsApp number","tel"], ["openTime","Khulne ka time","time"], ["closeTime","Band hone ka time","time"], ["staffOn","Staff panel chalu","checkbox"],
- ["dineOn","Dine in option dikhao","checkbox"], ["dineStop","Dine in: abhi not available","checkbox"], ["dineFrom","Dine in shuru","time"], ["dineTo","Dine in band","time"],
+[["phone","Call number","tel"], ["whatsapp","WhatsApp number","tel"], ["openTime","Opening time","time"], ["closeTime","Closing time","time"], ["staffOn","Staff panel chalu","checkbox"],
+ ["dineOn","Dine in option dikhao","checkbox"], ["dineStop","Dine in: abhi not available","checkbox"], ["dineFrom","Dine in Opening","time"], ["dineTo","Dine in Closeing","time"],
  ["parcelOn","Parcel option dikhao","checkbox"], ["parStop","Parcel: abhi not available","checkbox"], ["parFrom","Parcel shuru","time"], ["parTo","Parcel band","time"],
  ["delStop","Delivery: abhi not available","checkbox"], ["delFrom","Delivery shuru","time"], ["delTo","Delivery band","time"],
  ["maxOrders","One mobile maximum order limit (Blank = No limit)","number"], ["rangeKm","Delivery range km (Blank = No limit)","number"], ["lat","Dukaan latitude","text"], ["lng","Dukaan longitude","text"]].forEach(([k, text, type]) => {
@@ -337,7 +353,7 @@ async function shopCall(set){
 }
 shopSave.onclick = () => shopCall(Object.fromEntries(Object.entries(inp).map(([k, i]) => [k, i.type === "checkbox" ? i.checked : i.value])));
 const here = el("button", "📍 Yahi dukaan hai (location lein)");
-here.type = "button"; here.style.cssText = "width:100%;padding:12px;justify-content:center;margin-bottom:8px";
+ here.className = "alt"; here.style.cssText = "width:100%;padding:12px;justify-content:center;margin-bottom:8px";
 here.onclick = () => navigator.geolocation.getCurrentPosition(
   p => { inp.lat.value = p.coords.latitude.toFixed(6); inp.lng.value = p.coords.longitude.toFixed(6); say("Location mil gayi, ab Save dabayein"); },
   () => say("Location nahi mili. Permission Allow karein.", true), {enableHighAccuracy:true});
@@ -400,6 +416,13 @@ async function teamCall(set){
 ca.onclick = () => teamCall([...team, {name:cn.value, mobile:cm.value, joined:cj.value}]);
 new MutationObserver(() => { if (!more.hidden && role === "owner") teamCall(); }).observe(more, {attributeFilter:["hidden"]});
 
+// More ke bade sections: tap karne par khulenge
+[shop, hist, vis, crew].forEach(part => {
+  const d = el("details", undefined, "msec"), head = part.querySelector("h3");
+  d.append(el("summary", head.textContent), part);
+  head.remove(); part.className = "mbody";
+  more.append(d);
+});
 // login ke baad Home; logout par purana data saaf
 new MutationObserver(() => {
   week = []; weekAt = 0; home.replaceChildren(); home.hidden = more.hidden = true;
