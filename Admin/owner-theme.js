@@ -421,7 +421,7 @@ hb.onclick = async () => {
   try {
     const r = await api2({sd:"history", q:hq.value, days:hd.value});
     if (!r.ok || !r.orders) throw new Error(r.error || "Settings.gs deploy check karein");
-    out.replaceChildren(el("h4", r.count + " baar order | Total ₹" + r.total), ...r.orders.map(o => {
+    out.replaceChildren(el("h4", r.count + " orders | Total ₹" + r.total), ...r.orders.map(o => {
       const p = el("p", [o.date + " | " + o.no + " | ₹" + o.total, o.name + (o.mobile ? " (" + o.mobile + ")" : ""), o.items].join("\n"));
       p.style.cssText = "white-space:pre-line;border-top:1px solid #ddd;padding-top:8px"; return p; }));
   } catch(e) { out.replaceChildren(el("p", e.message)); }
@@ -430,12 +430,51 @@ hb.onclick = async () => {
 
 const vis = el("div", undefined, "box"), vlist = el("div"), vbtn = el("button", "Customer list dekhein");
 vis.append(el("h3", "🧑‍🤝‍🧑 Customer visits"), vbtn, vlist); vbtn.type = "button"; vbtn.style.cssText = wide; more.append(vis);
+// Customer list: total, search, table, Call aur WhatsApp
+document.head.append(el("style", `
+.cv-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.cv-sum div{background:#f4f4f5;border-radius:8px;padding:8px 12px;color:#667085;font-size:13px}.cv-sum b{display:block;font-size:20px;color:#1a1d23}
+.cv-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;margin-top:8px}
+.cv-table th{background:var(--own);color:#fff;padding:8px 4px;text-align:left}
+.cv-table td{border-bottom:1px solid #eee;padding:8px 4px;overflow-wrap:anywhere}
+.cv-table td small{display:block;color:#667085;font-size:11px}
+.cv-table th:nth-child(1){width:30px}.cv-table th:nth-child(3){width:44px}.cv-table th:nth-child(4){width:80px}
+.cv-table tr>:nth-child(3),.cv-table tr>:nth-child(4){text-align:center}
+.cv-table a{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0 3px;border-radius:50%;text-decoration:none;background:#175cd3}
+.cv-table a.wa{background:#128a32}
+`));
 vbtn.onclick = async () => {
   vbtn.disabled = true; vlist.replaceChildren(el("p", "Load ho raha hai…"));
   try {
     const r = await api2({sd:"visitors"});
     if (!r.ok || !r.list) throw new Error(r.error || "Settings.gs deploy check karein");
-    vlist.replaceChildren(el("h4", r.list.length + " customers"), ...r.list.map((c, n) => el("p", (n + 1) + ". " + c.name + (c.mobile ? " (" + c.mobile + ")" : "") + ": " + c.count + " baar")));
+    const all = [...r.list].sort((a, b) => b.count - a.count);
+    const sum = el("div", undefined, "cv-sum");
+    [["Customers", all.length], ["Total visits", all.reduce((n, c) => n + Number(c.count || 0), 0)]].forEach(([text, value]) => {
+      const x = el("div", text); x.append(el("b", value)); sum.append(x);
+    });
+    const find = el("input"), table = el("table", undefined, "cv-table"), top = el("thead"), head = el("tr"), rows = el("tbody");
+    find.type = "search"; find.placeholder = "Naam ya mobile se dhundhein"; find.setAttribute("aria-label", find.placeholder); find.style.cssText = wide;
+    head.append(...["#", "Customer", "Visits", "Contact"].map(t => el("th", t))); top.append(head); table.append(top, rows);
+    const link = (href, icon, label, cls) => {
+      const x = el("a", icon, cls); x.href = href; x.setAttribute("aria-label", label);
+      if (cls) { x.target = "_blank"; x.rel = "noopener"; }
+      return x;
+    };
+    const ranked = all.map((c, n) => {
+      const row = el("tr"), who = el("td", c.name), contact = el("td"), digits = String(c.mobile || "").replace(/\D/g, "");
+      who.append(el("small", c.mobile || "Mobile nahi"));
+      if (digits.length >= 10) contact.append(
+        link("tel:" + digits, "📞", c.name + " ko call karein"),
+        link("https://wa.me/" + (digits.length === 10 ? "91" + digits : digits), "💬", c.name + " ko WhatsApp karein", "wa"));
+      else contact.textContent = "–";
+      row.append(el("td", n + 1), who, el("td", c.count), contact);
+      return {row, key:(c.name + " " + (c.mobile || "")).toLowerCase()};
+    });
+    rows.append(...ranked.map(x => x.row));
+    find.oninput = () => { const q = find.value.trim().toLowerCase(); ranked.forEach(x => x.row.hidden = !x.key.includes(q)); };
+    vlist.replaceChildren(sum, find, table);
+    if (!all.length) vlist.append(el("p", "Abhi koi customer nahi hai."));
   } catch(e) { vlist.replaceChildren(el("p", e.message)); }
   vbtn.disabled = false;
 };
