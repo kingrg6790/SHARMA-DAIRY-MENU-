@@ -475,4 +475,108 @@ new MutationObserver(() => {
   week = []; weekAt = 0; home.replaceChildren(); home.hidden = more.hidden = true;
   if (!$("panel").hidden && role === "owner") { $("panelName").textContent = "Owner Panel"; open_("home"); }
 }).observe($("panel"), {attributeFilter:["hidden"]});
+// Orders: ticket design (Owner aur Staff dono). Card dabane par poora order khulta hai.
+document.head.append(el("style", `
+.own #list,.staff #list{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:start}
+.own #list>p,.staff #list>p{grid-column:1/-1}
+.own #list article.tk,.staff #list article.tk{padding:0;background:#fff;color:#1a1d23;border-radius:12px;overflow:hidden}
+.own #list button.tk-head,.staff #list button.tk-head{display:block;width:100%;border:0;border-radius:0;padding:6px;text-align:center;color:#fff;background:var(--own)}
+.staff #list button.tk-head{background:var(--staff)}
+.tk-head b{display:block;font-size:16px}.tk-head small{display:block;font-size:11px;font-weight:400}
+.tk-body{padding:8px;font-size:13px;cursor:pointer;overflow-wrap:anywhere}
+.tk-body .items{margin:4px 0;padding:0}
+.tk-note{background:#fff4d6;border-radius:6px;padding:3px 6px;margin:4px 0}
+.tk-sum{display:block;font-size:18px;margin:4px 0}
+.own #list button.tk-go,.staff #list button.tk-go{width:100%;justify-content:center;border:0;border-radius:8px;padding:8px;background:#128a32;color:#fff;font-weight:700}
+.tk-row{display:flex;gap:6px}
+.own #list button.tk-no,.staff #list button.tk-no{flex:none;align-self:center;width:26px;height:26px;min-height:0;justify-content:center;padding:0;border:1px solid #fda29b;border-radius:50%;background:#fff;color:#b42318;font-size:12px}
+.own #list article.tkopen,.staff #list article.tkopen{grid-column:1/-1}
+.own #list article.tkopen>.boxes{display:none}
+`));
+// Owner: 2 Card / 4 Card / List. Staff panel pehle jaisa.
+let oview = pref("sdOrderView", "4");
+if (!["2","4","list"].includes(oview)) oview = "4";
+const obar = el("div");
+obar.id = "oview"; obar.hidden = true;
+[["2","2 Card"], ["4","4 Card"], ["list","List"]].forEach(([v, text]) => {
+  const b = el("button", text);
+  b.type = "button"; b.dataset.v = v;
+  b.onclick = () => { oview = v; keep("sdOrderView", v); show(); };
+  obar.append(b);
+});
+$("list").before(obar);
+const drawBar = () => {
+  const owner = role === "owner";
+  obar.hidden = !(owner && view === "orders");
+  $("list").classList.toggle("v2", owner && oview === "2");
+  $("list").classList.toggle("vlist", owner && oview === "list");
+  obar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === oview));
+};
+const openBeforeBar = open_, showBeforeBar = show;
+open_ = v => { openBeforeBar(v); drawBar(); };
+show = () => { showBeforeBar(); drawBar(); };
+document.head.append(el("style", `
+#oview{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+#oview[hidden]{display:none}
+#oview button{justify-content:center;text-align:center;padding:8px 0;border:1px solid #d0d5dd;border-radius:8px;background:#fff;color:#1a1d23;font-weight:700}
+#oview button[aria-pressed=true]{background:var(--own);border-color:var(--own);color:#fff}
+.own #list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.own #list.v2,.own #list.vlist{grid-template-columns:minmax(0,1fr)}
+.own #list.v2 .tk-head b,.own #list.v2 .tk-head small{display:inline;font-size:15px;font-weight:700;margin:0 3px}
+.own #list.v2 .tk-body{font-size:15px;padding:12px}.own #list.v2 .tk-sum{font-size:22px}
+.own #list.v2 button.tk-go{padding:11px}
+.own #list.vlist{gap:0}
+.own #list.vlist article.tkrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:0;border-bottom:1px solid #eee3e3!important;cursor:pointer}
+.own #list.vlist button.tk-badge{flex:none;min-width:36px;height:36px;justify-content:center;padding:0 4px;border:0;border-radius:8px;background:var(--own);color:#fff;font-weight:700}
+.tk-info{flex:1;min-width:0;line-height:1.35;font-size:13px;overflow-wrap:anywhere}
+.tk-info b,.tk-info small{display:block}.tk-info small{font-size:11px;color:#667085}
+.own #list.vlist button.tk-go{flex:none;width:auto;padding:7px 10px}
+`));
+const baseCard = card;
+card = o => {
+  const full = baseCard(o), owner = role === "owner", k = owner ? group(o) : o.status, id = orderId(o);
+  const at = o.since ? short(o, o.since) : o.status === "PENDING" ? o.time : "…";
+  const place = o.table === "Parcel" ? "Parcel" : "Table " + o.table;
+  const number = "Order No. " + o.no + " · " + at + (o.updated ? " (updated)" : "");
+  const toggle = () => { opened.has(id) ? opened.delete(id) : opened.add(id); show(); };
+  const head = el("button", undefined, "tk-head");
+  head.type = "button"; head.setAttribute("aria-expanded", opened.has(id));
+  head.append(el("b", place), el("small", number));
+  head.onclick = toggle;
+  if (opened.has(id)) { full.classList.add("tk", "tkopen"); full.prepend(head); return full; }
+  // aage wala button (Accept / Complete / Paid / Print) aur Pending par chhota reject
+  const next = {PENDING:["✓ Accept","status","ACCEPTED"], ACCEPTED:[owner ? "✓ Complete" : "✓ Mark ready","status","COMPLETED"], COMPLETED:owner ? ["₹ Paid","pay","PAID"] : null}[k];
+  let go = null, no = null;
+  if (next || (owner && k === "PAID")) {
+    go = el("button", next ? next[0] : "🖨️ Print", "tk-go");
+    go.type = "button"; go.disabled = !!next && busy.has(id);
+    go.onclick = e => {
+      e.stopPropagation();
+      if (!next) return askBill(o);
+      if (next[2] !== "PAID" || confirm("Mark Order No. " + o.no + " as Paid?")) save(o, next[1], next[2]);
+    };
+  }
+  if (k === "PENDING") {
+    no = el("button", "✕", "tk-no");
+    no.type = "button"; no.disabled = busy.has(id); no.setAttribute("aria-label", "Order No. " + o.no + " reject karein");
+    no.onclick = e => { e.stopPropagation(); askReject(o); };
+  }
+  if (owner && oview === "list") {
+    const row = el("article", undefined, "tk tkrow " + k), badge = el("button", o.table === "Parcel" ? "Parcel" : "T" + o.table, "tk-badge"), info = el("div", undefined, "tk-info");
+    badge.type = "button"; badge.setAttribute("aria-label", place + ", " + number + ", poora order kholein");
+    info.append(el("b", o.name), el("small", number));
+    if (o.note) info.append(el("small", "Note: " + o.note, "tk-note"));
+    row.append(badge, info, el("b", "₹" + o.total), ...[no, go].filter(Boolean));
+    row.onclick = toggle; // badge ka click bhi yahin aata hai
+    return row;
+  }
+  const c = el("article", undefined, "tk " + k), body = el("div", undefined, "tk-body");
+  body.onclick = toggle;
+  body.append(el("b", o.name), itemList(o.items));
+  if (o.note) body.append(el("div", "Note: " + o.note, "tk-note"));
+  body.append(el("b", "₹" + o.total, "tk-sum"));
+  if (no) { const row = el("div", undefined, "tk-row"); row.append(no, go); body.append(row); }
+  else if (go) body.append(go);
+  c.append(head, body); return c;
+};
 })();
